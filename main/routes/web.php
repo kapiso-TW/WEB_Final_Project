@@ -37,8 +37,25 @@ Route::post('/logout', function (Request $request) {
 
 Route::middleware('auth')->group(function () {
     Route::get('/personalinfo', function () {
-        return view('personalinfo');
+        $user = Auth::user();
+        return view('personalinfo', compact('user'));
     })->name('personalinfo');
+
+    Route::post('/personalinfo/update', function (Request $request) {
+        $user = Auth::user();
+        $user->update([
+            'name'          => $request->input('name'),
+            'height'        => $request->input('height'),
+            'weight'        => $request->input('weight'),
+            'team'          => $request->input('team'),
+            'category'      => $request->input('category'),
+            'status'        => $request->input('status'),
+            'jersey_number' => $request->input('jersey_number'),
+            'main_position' => $request->input('main_position'),
+        ]);
+        return redirect()->route('personalinfo')->with('success', '個人資料已更新');
+    })->name('personalinfo.update');
+
 
     Route::get('/matchrec', function () {
         return view('matchrec');
