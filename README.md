@@ -2,8 +2,6 @@
 
 本專案是一個以 Laravel 開發的排球隊管理系統，提供球員管理、賽事管理、比賽紀錄與球員數據統計等功能。
 
-[README 中文版](./README_tw.md) | [README English](./README.md)
-
 ## 開始使用（Getting Started）
 
 本文件說明如何建立開發環境並透過 Docker 啟動專案。
