@@ -1,59 +1,136 @@
 # WEB_Final_Project
 
-A volleyball team management system developed as a web application.
+本專案是一個以 Laravel 開發的排球隊管理系統，提供球員管理、賽事管理、比賽紀錄與球員數據統計等功能。
 
-[README 中文版](./README_tw.md)
+[README 中文版](./README_tw.md) | [README English](./README.md)
 
-[README English](./README.md)
+## 開始使用（Getting Started）
 
-## Getting Started
+本文件說明如何建立開發環境並透過 Docker 啟動專案。
 
-This section explains how to set up and run the project using Docker.
+### 系統需求（Requirements）
 
-### Requirements
-
-Before running this project, make sure you have installed:
+所有開發者都需要安裝：
 
 - [Git](https://git-scm.com/)
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/)
 
-**Note:** You do not need to install PHP, Composer, Node.js, or MySQL on your local machine. Docker will provide and manage these environments through containers.
+Windows 使用者另外建議安裝：
 
-Make sure Docker Desktop is running before executing the following commands.
+- [WSL2](https://learn.microsoft.com/windows/wsl/)
+- Ubuntu（透過 WSL2 安裝）
+
+**注意：** 不需要在本機額外安裝 PHP、Composer、Node.js 或 MySQL。Docker 會透過容器提供並管理這些執行環境。
 
 ---
 
-## Installation
+## Windows 開發環境設定（WSL2 + Ubuntu + Docker Desktop）
 
-### 1. Clone the Repository
+為了改善 Docker 在 Windows 上存取專案檔案的效能，建議 Windows 使用者透過 WSL2、Ubuntu 與 Docker Desktop 開發。
 
-Clone the project repository:
+**重要：請將專案放在 WSL2 的 Linux 檔案系統中，例如 `~/projects/`。不要放在 `/mnt/c/` 或 Windows 的 `C:\Users\...` 目錄中。** 將專案放在 Linux 檔案系統通常能改善 Docker bind mount 的檔案存取效能。
+
+### 1. 安裝 WSL2 與 Ubuntu
+
+1. 在 Windows 搜尋 PowerShell。
+2. 以系統管理員身分開啟 PowerShell。
+3. 執行：
 
 ```powershell
+wsl --install -d Ubuntu
+```
+
+4. 依照畫面指示完成安裝，並在系統要求時重新啟動電腦。
+5. 重新啟動後，開啟 Ubuntu。第一次啟動時，依照提示建立 Linux 使用者名稱及密碼。
+
+檢查 WSL 發行版及版本：
+
+```powershell
+wsl -l -v
+```
+
+確認 Ubuntu 的 `VERSION` 為 `2`。若不是，執行：
+
+```powershell
+wsl --set-version Ubuntu 2
+```
+
+> 輸入 Linux 密碼時，終端機不會顯示字元，這是正常現象。
+
+### 2. 更新 Ubuntu 並安裝 Git
+
+在 Ubuntu 終端機執行：
+
+```bash
+sudo apt update
+sudo apt upgrade -y
+sudo apt install git -y
+git --version
+```
+
+### 3. 安裝 Docker Desktop
+
+1. 從 [Docker Desktop 官方網站](https://www.docker.com/products/docker-desktop/)下載並安裝 Windows 版本。
+2. 安裝時使用 WSL 2 backend（若安裝程式提供此選項）。
+3. 安裝完成後啟動 Docker Desktop。
+
+### 4. 啟用 Docker Desktop 的 WSL Integration
+
+1. 開啟 Docker Desktop。
+2. 進入 **Settings → Resources → WSL Integration**。
+3. 啟用 **Enable integration with my default WSL distro**。
+4. 找到 Ubuntu，開啟其整合開關。
+5. 按下 **Apply & Restart**。
+
+### 5. 確認 Docker 可從 Ubuntu 使用
+
+確認 Docker Desktop 已啟動，再於 Ubuntu 終端機執行：
+
+```bash
+docker --version
+docker compose version
+docker run hello-world
+```
+
+若 `hello-world` 成功執行，即代表 Ubuntu 已能透過 Docker Desktop 使用 Docker。
+
+### 6. 使用 VS Code（建議）
+
+1. 在 Windows 安裝 [Visual Studio Code](https://code.visualstudio.com/)。
+2. 在 VS Code 安裝 Microsoft 的 **WSL** 擴充功能。
+3. 從 Ubuntu 終端機進入專案目錄後，執行 `code .`，即可透過 WSL 開啟專案。
+
+---
+
+## 安裝步驟（Installation）
+
+以下指令以 Windows 使用者在 **Ubuntu（WSL2）終端機**操作為例。macOS 與 Linux 使用者可在自己的終端機執行相同的 Bash 指令。
+
+### 1. 複製專案（Clone the Repository）
+
+```bash
+mkdir -p ~/projects
+cd ~/projects
 git clone https://github.com/kapiso-TW/WEB_Final_Project.git
 ```
 
-### 2. Enter the Project Directory
+### 2. 進入專案目錄（Enter the Project Directory）
 
-Navigate to the `main` directory:
-
-```powershell
-cd WEB_Final_Project\main
+```bash
+cd ~/projects/WEB_Final_Project/main
 ```
 
-**Important:** All following commands should be executed in the `main` directory, where the `compose.yaml` file is located.
+**重要：** 後續所有 Docker Compose 指令都必須在 `main` 資料夾中執行，也就是 `compose.yaml` 所在的目錄。
 
-### 3. Configure Environment Variables
+### 3. 設定環境變數（Configure Environment Variables）
 
-Laravel uses environment variables to configure the application, database connection, and other services.
+複製範例環境設定檔，建立自己的 `.env`：
 
-Create your own `.env` file by copying the example configuration:
-
-```powershell
-Copy-Item .env.example .env
+```bash
+cp .env.example .env
 ```
 
-Open the `.env` file and make sure the following settings are configured:
+接著使用編輯器開啟 `main/.env`，確認以下設定：
 
 ```env
 APP_ENV=local
@@ -72,209 +149,198 @@ CACHE_STORE=file
 QUEUE_CONNECTION=sync
 ```
 
-**Note:**
-- `DB_HOST=db` refers to the MySQL service name defined in `compose.yaml`.
-- `DB_PORT=3306` is the MySQL port used for communication between Docker containers.
-- These database settings must match the environment variables configured in `compose.yaml`.
-- Do not commit your `.env` file to Git because it may contain sensitive configuration values.
+**設定說明：**
 
-### 4. Build and Start Docker Services
+- `DB_HOST=db`：代表 MySQL 服務在 Docker Compose 中的服務名稱。
+- `DB_PORT=3306`：代表 Docker 容器之間連線時使用的 MySQL 連接埠。
+- 資料庫設定必須與 `compose.yaml` 中的環境變數一致。
+- 請勿將 `.env` 上傳至 GitHub；只提交 `.env.example`。
+- 若團隊調整了 `.env.example` 或 Compose 設定，請以最新專案設定為準。
 
-Build the required Docker images and start all services:
+### 4. 建立並啟動 Docker 服務（Build and Start Docker Services）
 
-```powershell
+確認 Docker Desktop 已啟動（Windows 使用者），再執行：
+
+```bash
 docker compose up -d --build
 ```
 
-During the first startup, Docker will:
+第一次啟動時，Docker 會下載所需基礎映像檔、建立 PHP 應用程式映像檔、建立容器及 Docker 網路，並啟動各項服務。
 
-1. Download the required base images, such as PHP, MySQL, Nginx, and Node.js.
-2. Build the PHP application image according to the `Dockerfile`.
-3. Install the PHP extensions required by Laravel.
-4. Create and start the containers defined in `compose.yaml`.
-5. Set up the network that allows the containers to communicate with each other.
+本專案使用以下服務：
 
-The project uses the following services:
-
-| Service | Description |
+| 服務 | 功能說明 |
 |---|---|
-| Laravel / PHP-FPM | Runs the Laravel application and handles PHP requests. |
-| Nginx | Acts as the web server and forwards PHP requests to PHP-FPM. |
-| MySQL | Stores the application's data. |
-| Node.js / Vite | Installs frontend dependencies and compiles frontend assets such as SCSS and JavaScript. |
+| Laravel / PHP-FPM | 執行 Laravel 應用程式並處理 PHP 請求。 |
+| Nginx | 作為 Web Server，接收瀏覽器請求並轉交給 PHP-FPM。 |
+| MySQL | 儲存應用程式所需的資料。 |
+| Node.js / Vite | 安裝前端依賴套件，並編譯 SCSS、JavaScript 等前端資源。 |
 
-### 5. Install PHP Dependencies
+### 5. 安裝 PHP 依賴套件（Install PHP Dependencies）
 
-After the containers have started, install the PHP packages required by Laravel:
-
-```powershell
+```bash
 docker compose exec app composer install
 ```
 
-Composer reads `composer.json` and `composer.lock` and installs the required PHP dependencies into the `vendor` directory.
+Composer 會讀取 `composer.json` 與 `composer.lock`，並將所需依賴套件安裝至 `vendor` 資料夾。
 
-### 6. Configure Laravel Permissions
+### 6. 設定 Laravel 資料夾權限（Configure Laravel Permissions）
 
-Laravel needs write permissions for its storage and cache directories.
-
-Run the following command to configure the permissions:
-
-```powershell
+```bash
 docker compose exec -u root app sh -lc "chown -R www-data:www-data storage bootstrap/cache"
 ```
 
-This command assigns ownership of the required directories to `www-data`, which is the user running PHP-FPM.
+此指令會將 `storage` 與 `bootstrap/cache` 的擁有者設定為 `www-data`，讓 PHP-FPM 能寫入必要檔案。
 
-### 7. Generate the Application Key
+### 7. 產生 Laravel 應用程式金鑰（Generate the Application Key）
 
-Generate a unique application key for Laravel:
-
-```powershell
+```bash
 docker compose exec -u www-data app php artisan key:generate
 ```
 
-Laravel uses this key for encryption and other security-related operations.
+Laravel 會使用這組金鑰進行資料加密及其他安全相關操作。
 
-**Note:** This command should normally only be executed once when setting up a new local environment. Keep the generated `APP_KEY` in your local `.env` file.
+**注意：**
 
-### 8. Run Database Migrations
+- 新環境第一次設定時才需要執行。
+- 產生後的 `APP_KEY` 會寫入本機 `.env`。
+- 請妥善保存，不要隨意更換已經使用中的金鑰。
 
-Create the database tables required by the application:
+### 8. 執行資料庫遷移（Run Database Migrations）
 
-```powershell
+```bash
 docker compose exec -u www-data app php artisan migrate
 ```
 
-Laravel will execute the migration files in the `database/migrations` directory and create the corresponding tables in MySQL.
+Laravel 會執行 `database/migrations` 中尚未執行的遷移檔案，建立或更新 MySQL 資料表。開發過程中若新增遷移檔案，也需要再次執行此指令。
 
-If new migrations are added during development, run this command again to update your database structure.
+### 9. 確認 Docker 服務狀態（Check Docker Services）
 
-### 9. Check Docker Services
-
-Check whether all containers are running:
-
-```powershell
+```bash
 docker compose ps
 ```
 
-Make sure the required services are running before accessing the application.
+若有服務無法正常運作，可以查看日誌：
 
-If a service is not running properly, check its logs:
-
-```powershell
+```bash
 docker compose logs -f
 ```
 
-Press `Ctrl + C` to stop viewing the logs. This does not stop the containers.
+按下 `Ctrl + C` 只會停止查看日誌，不會停止 Docker 容器。
 
-### 10. Open the Application
+### 10. 開啟專案（Open the Application）
 
-Once all services are running, open your browser and visit:
+所有服務正常運作後，開啟瀏覽器：
 
-[http://localhost:8000](http://localhost:8000)
-
-The Laravel application should now be accessible.
+- Laravel 網站：http://localhost:8000
+- Vite 開發伺服器：http://localhost:5173
 
 ---
 
-## Docker Commands
+## 日常開發與更新（Daily Development）
 
-The following commands are useful during development.
+### 啟動系統（Start the System）
 
-### Start the System
-
-Start all services:
-
-```powershell
+```bash
 docker compose up -d
 ```
 
-Docker will reuse existing images and containers whenever possible.
+若修改了 `Dockerfile` 或需要重新建立映像檔：
 
-If you have modified the `Dockerfile` or need to rebuild the application image, use:
-
-```powershell
+```bash
 docker compose up -d --build
 ```
 
-### Stop the System
+### 從 GitHub 更新程式碼（Pull Updates）
 
-Stop and remove the containers and network created by Docker Compose:
+在 Git 專案根目錄（`WEB_Final_Project`）執行：
 
-```powershell
+```bash
+git pull
+```
+
+若 `composer.json` 或 `composer.lock` 有變更，回到 `main` 目錄執行：
+
+```bash
+docker compose exec app composer install
+```
+
+若新增資料庫遷移檔案，執行：
+
+```bash
+docker compose exec -u www-data app php artisan migrate
+```
+
+若 `Dockerfile` 有變更，執行：
+
+```bash
+docker compose up -d --build
+```
+
+### 停止系統（Stop the System）
+
+停止並移除 Docker Compose 建立的容器與網路：
+
+```bash
 docker compose down
 ```
 
-**Important:** This command does not delete your project files or the database data stored in the Docker volume.
+此指令不會刪除專案檔案，也不會刪除儲存在 Docker Volume 中的資料庫資料。
 
-### Temporarily Stop the System
+### 暫時停止服務（Temporarily Stop the System）
 
-If you only want to stop the running containers without removing them, use:
-
-```powershell
+```bash
 docker compose stop
 ```
 
-### Restart Stopped Services
+### 重新啟動已停止的服務（Restart Stopped Services）
 
-Start the previously stopped containers:
-
-```powershell
+```bash
 docker compose start
 ```
 
-### View Logs
+### 查看服務日誌（View Logs）
 
-View logs from all services:
-
-```powershell
+```bash
 docker compose logs -f
-```
-
-View logs from a specific service:
-
-```powershell
 docker compose logs -f app
 ```
 
-You can replace `app` with `nginx`, `db`, or `node` to inspect another service.
+可將 `app` 替換成 `nginx`、`db` 或 `node`，查看其他服務的日誌。按下 `Ctrl + C` 可停止查看日誌。
 
-### Check Service Status
+### 查看服務狀態（Check Service Status）
 
-```powershell
+```bash
 docker compose ps
 ```
 
-### Execute Commands Inside a Container
+### 在容器內執行指令（Execute Commands Inside a Container）
 
-You can execute commands inside a running container using:
-
-```powershell
+```bash
 docker compose exec app <command>
 ```
 
-For example, to check the PHP version inside the application container:
+例如查看 PHP 版本：
 
-```powershell
+```bash
 docker compose exec app php -v
 ```
 
 ---
 
-## Important Notes
+## 注意事項（Important Notes）
 
-- Each developer should create their own local `.env` file.
-- Do not commit `.env` to Git. Only commit `.env.example`.
-- Do not run `docker compose down -v` unless you intentionally want to delete the database volume and its stored data.
-- The first-time setup requires building the Docker images, installing Composer dependencies, generating the application key, and running database migrations.
-- When pulling updates from Git, check whether new dependencies or database migrations have been added.
-- If `composer.json` or `composer.lock` changes, run `docker compose exec app composer install`.
-- If new database migrations are added, run `docker compose exec -u www-data app php artisan migrate`.
-- If the `Dockerfile` changes, rebuild the application image using `docker compose up -d --build`.
+- 每位開發者都應建立自己的 `.env` 檔案。
+- 請勿將 `.env` 上傳至 GitHub，只需要提交 `.env.example`。
+- 除非確定要刪除資料庫及其中的資料，否則請勿執行 `docker compose down -v`。`-v` 會移除 Compose 管理的 named volumes，可能造成資料遺失。
+- 第一次設定環境時，需要安裝 Composer 依賴套件、產生 Laravel 金鑰，以及執行資料庫遷移。
+- Windows 使用者建議持續在 Ubuntu 的 Linux 檔案系統（例如 `~/projects/`）中開發，不建議從 `/mnt/c/` 執行專案，以避免檔案存取效能下降。
+- 不需要在 Ubuntu 中另外安裝 Docker Engine；請使用 Docker Desktop 的 WSL Integration。
+- 若拉取更新後發現 `composer.json`、`composer.lock`、資料庫遷移或 `Dockerfile` 有變更，請依照「日常開發與更新」章節執行對應指令。
 
 ---
 
-## Project Information
+## 專案資訊（Project Information）
 
-**Author:** kapiso  
-**Date:** 2026/11/25
+**作者：** kapiso  
+**日期：** 2026/12/01
