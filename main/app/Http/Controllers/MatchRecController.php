@@ -6,6 +6,6 @@ class MatchRecController extends Controller
 {
     public function show()
     {
-        return view('matchrec', compact('user'));
+        return view('matchrec');
     }
 }

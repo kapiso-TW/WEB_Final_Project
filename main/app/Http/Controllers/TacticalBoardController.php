@@ -6,6 +6,6 @@ class TacticalBoardController extends Controller
 {
     public function show()
     {
-        return view('tacticalboard', compact('user'));
+        return view('tacticalboard');
     }
 }
