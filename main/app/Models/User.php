@@ -18,7 +18,7 @@ use Illuminate\Notifications\Notifiable;
     'height',
     'team',
     'group',
-    'statues',
+    'status',
     'number',
     'main_position',
 ])]
