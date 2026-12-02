@@ -6,7 +6,6 @@
 
 {{-- view content --}}
 @section('content')
-    {{-- 1. 成功提示訊息移進 content 區塊內 --}}
     @if (session('success'))
         <div class="alert alert-success alert-dismissible fade show" role="alert">
             {{ session('success') }}

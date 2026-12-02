@@ -28,6 +28,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/matchrec', [MatchRecController::class, 'show'])
         ->name('matchrec');
 
+    Route::post('/matchrec/store', [MatchRecController::class, 'store'])
+        ->name('matchrec.store');
+
     Route::get('/tacticalboard', [TacticalBoardController::class, 'show'])
         ->name('tacticalboard');
 });
