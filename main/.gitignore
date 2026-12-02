@@ -5,12 +5,12 @@
 .env.production
 .phpactor.json
 .phpunit.result.cache
-/.codex
+**/.codex
 /.cursor/
 /.idea
 /.nova
 /.phpunit.cache
-/.vscode
+**/.vscode/
 /.zed
 /auth.json
 /node_modules
