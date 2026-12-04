@@ -7,9 +7,18 @@ use Illuminate\Support\Facades\DB;
 
 class MatchRecController extends Controller
 {
-    public function show()
+    public function show(Request $request)
     {
+        $user = $request->user();
+
+
+        if (!$user->team) {
+            abort(403, '你尚未加入任何隊伍');
+        }  
+
         $records = DB::table('match_records')
+            ->where('team', $user->team)
+            ->orWhere('opponent_name', $user->team)
             ->orderByDesc('id')
             ->get();
 
@@ -26,8 +35,7 @@ class MatchRecController extends Controller
             'opponent_score' => ['required', 'integer', 'min:0'],
             'players'        => ['nullable', 'array'],
         ]);
-
-        // 過濾掉沒有填寫球員姓名的空白列
+        
         $players = collect($request->input('players', []))
             ->filter(fn($p) => !empty(trim($p['name'] ?? '')))
             ->values()
@@ -39,7 +47,7 @@ class MatchRecController extends Controller
             'sets_count'     => $validated['sets_count'],
             'our_score'      => $validated['our_score'],
             'opponent_score' => $validated['opponent_score'],
-            'players_stats'  => json_encode($players, JSON_UNESCAPED_UNICODE),
+            'players_stats'  => json_encode($players, JSON_UNESCAPED_UNICODE),  // array to jason
             'created_at'     => now(),
             'updated_at'     => now(),
         ]);
