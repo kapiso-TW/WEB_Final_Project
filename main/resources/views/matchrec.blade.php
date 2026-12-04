@@ -1,4 +1,7 @@
 @extends('layouts.app')
+@push('styles')
+    @vite(['resources/css/matchrec.css'])
+@endpush
 
 @section('content')
 <div class="container-fluid py-4 px-4">
@@ -46,22 +49,17 @@
                     </div>
                     <div class="col-md-3">
                         <label class="form-label">盃賽名稱</label>
-                        <input type="text" name="tournament" class="form-control" placeholder="例如：系際盃">
-                    </div>
-                    <div class="col-md-2">
-                        <label class="form-label">賽制標籤</label>
-                        <input type="text" name="round_tag" class="form-control" placeholder="例如：決賽、4強">
+                        <input type="text" name="tournament" class="form-control" placeholder="例如：系際盃" required maxlength="255">
                     </div>
                     <div class="col-md-2">
                         <label class="form-label">組別</label>
-                        <input type="text" name="category" class="form-control" placeholder="例如：男排 A隊">
+                        <input type="text" name="category" class="form-control" placeholder="例如：男排" required maxlength="255">
                     </div>
                     <div class="col-md-2">
                         <label class="form-label">對戰對手 <span class="text-danger">*</span></label>
-                        <input type="text" name="opponent" class="form-control" placeholder="例如：企管B" required>
+                        <input type="text" name="opponent" class="form-control" required maxlength="255">
                     </div>
                 </div>
-
                 <!-- 動態局數容器（預設顯示第 1 局） -->
                 <div id="sets-container">
                     <div class="set-block border border-secondary rounded p-3 mb-3" data-set-index="0">
@@ -72,49 +70,59 @@
                             </div>
                             <div class="d-flex gap-2 align-items-center mt-2 mt-md-0">
                                 <span>我方得分：</span>
-                                <input type="number" name="sets[0][score_us]" class="form-control form-control-sm" style="width: 75px;" min="0" value="0" required>
+                                <input type="number" name="sets[0][score_us]" class="form-control form-control-sm" style="width: 75px;" min="0" value="0" required maxlength="255">
                                 <span class="ms-2">對方得分：</span>
-                                <input type="number" name="sets[0][score_them]" class="form-control form-control-sm" style="width: 75px;" min="0" value="0" required>
+                                <input type="number" name="sets[0][score_them]" class="form-control form-control-sm" style="width: 75px;" min="0" value="0" required maxlength="255">
                             </div>
                         </div>
+                        <div>
+                            數據為成功/總嘗試次數
+                        </div>
 
-                        <!-- 欄位標題列 -->
-                        <div class="row g-2 text-secondary small mb-1 d-none d-md-flex text-center">
-                            <div class="col-md-3 text-start">球員姓名</div>
-                            <div class="col">發球得分</div>
-                            <div class="col">發球失誤</div>
-                            <div class="col">攻擊得分</div>
-                            <div class="col">攻擊失誤</div>
-                            <div class="col">攔網得分</div>
-                            <div class="col">防守失誤</div>
-                            <div class="col-auto" style="width: 38px;"></div>
+                        <!-- 欄位標題列（與下方輸入框使用完全相同的欄寬比例） -->
+                        <div class="row g-2 text-secondary small mb-2 pb-1 border-bottom border-secondary text-center align-items-center d-none d-md-flex">
+                            <div class="col">球員資料</div>
+                            <div class="col">發球</div>
+                            <div class="col">接發</div>
+                            <div class="col">舉球</div>
+                            <div class="col">攻擊</div>
+                            <div class="col">攔網</div>
+                            <div class="col">防守</div>
+                            <div class="col-auto" style="width: 42px;">操作</div>
                         </div>
 
                         <!-- 該局的球員列表容器 -->
                         <div class="players-container">
-                            <div class="player-row row g-2 align-items-center mb-2">
-                                <div class="col-md-3">
-                                    <input type="text" name="sets[0][players][0][name]" list="team-players-list" class="form-control form-control-sm" placeholder="球員姓名（可選或自填）">
-                                </div>
+                            <!-- 單一球員區塊（佔兩行，底部有橫線隔開下一位球員） -->
+                            <div class="player-row row g-2 align-items-center border-bottom border-secondary pb-3 mb-3">
+
+                                <!-- 中間 6 項數據：每位球員分上下兩行 -->
                                 <div class="col">
-                                    <input type="number" name="sets[0][players][0][serve_win]" class="form-control form-control-sm text-center" placeholder="發球得" min="0" value="0">
+                                    <!-- 第一行：得分 / 到位 -->
+                                    <div class="row g-2 mb-1">
+                                        <div class="col"><input type="text" name="sets[0][players][0][name]" list="team-players-list" class="form-control form-control-sm" placeholder="球員姓名" required maxlength="255"></div>
+                                        <div class="col"><input type="number" name="sets[0][players][0][serve_win]" class="form-control form-control-sm text-center" placeholder="發球得" title="發球得分" min="0" max="999" value="0"></div>
+                                        <div class="col"><input type="number" name="sets[0][players][0][receive_win]" class="form-control form-control-sm text-center" placeholder="接發到" title="接發到位" min="0" max="999" value="0"></div>
+                                        <div class="col"><input type="number" name="sets[0][players][0][set_win]" class="form-control form-control-sm text-center" placeholder="舉球到" title="舉球到位" min="0" max="999" value="0"></div>
+                                        <div class="col"><input type="number" name="sets[0][players][0][attack_win]" class="form-control form-control-sm text-center" placeholder="攻擊得" title="攻擊得分" min="0" max="999" value="0"></div>
+                                        <div class="col"><input type="number" name="sets[0][players][0][block_win]" class="form-control form-control-sm text-center" placeholder="攔網得" title="攔網得分" min="0" max="999" value="0"></div>
+                                        <div class="col"><input type="number" name="sets[0][players][0][def_win]" class="form-control form-control-sm text-center" placeholder="防守起" title="防守起球" min="0" max="999" value="0"></div>
+                                    </div>
+                                    <!-- 第二行：失誤 -->
+                                    <div class="row g-2">
+                                        <!-- 把第二行的背號改成這樣 -->
+                                        <div class="col"><input type="number" name="sets[0][players][0][number]" class="form-control form-control-sm" placeholder="背號" required min="0" max="999"></div>
+                                        <div class="col"><input type="number" name="sets[0][players][0][serve_err]" class="form-control form-control-sm text-center border-danger-subtle" placeholder="發球失" title="發球失誤" min="0" max="999" value="0"></div>
+                                        <div class="col"><input type="number" name="sets[0][players][0][receive_err]" class="form-control form-control-sm text-center border-danger-subtle" placeholder="接發失" title="接發失誤" min="0" max="999" value="0"></div>
+                                        <div class="col"><input type="number" name="sets[0][players][0][set_err]" class="form-control form-control-sm text-center border-danger-subtle" placeholder="舉球失" title="舉球失誤" min="0" max="999" value="0"></div>
+                                        <div class="col"><input type="number" name="sets[0][players][0][attack_err]" class="form-control form-control-sm text-center border-danger-subtle" placeholder="攻擊失" title="攻擊失誤" min="0" max="999" value="0"></div>
+                                        <div class="col"><input type="number" name="sets[0][players][0][block_err]" class="form-control form-control-sm text-center border-danger-subtle" placeholder="攔網失" title="攔網失誤" min="0" max="999" value="0"></div>
+                                        <div class="col"><input type="number" name="sets[0][players][0][def_err]" class="form-control form-control-sm text-center border-danger-subtle" placeholder="防守失" title="防守失誤" min="0" max="999" value="0"></div>
+                                    </div>
                                 </div>
-                                <div class="col">
-                                    <input type="number" name="sets[0][players][0][serve_err]" class="form-control form-control-sm text-center" placeholder="發球失" min="0" value="0">
-                                </div>
-                                <div class="col">
-                                    <input type="number" name="sets[0][players][0][attack_win]" class="form-control form-control-sm text-center" placeholder="攻擊得" min="0" value="0">
-                                </div>
-                                <div class="col">
-                                    <input type="number" name="sets[0][players][0][attack_err]" class="form-control form-control-sm text-center" placeholder="攻擊失" min="0" value="0">
-                                </div>
-                                <div class="col">
-                                    <input type="number" name="sets[0][players][0][block_win]" class="form-control form-control-sm text-center" placeholder="攔網得" min="0" value="0">
-                                </div>
-                                <div class="col">
-                                    <input type="number" name="sets[0][players][0][def_err]" class="form-control form-control-sm text-center" placeholder="防守失" min="0" value="0">
-                                </div>
-                                <div class="col-auto">
+
+                                <!-- 右側：操作刪除按鈕（寬度固定 42px 與標題欄對齊） -->
+                                <div class="col-auto text-center" style="width: 42px;">
                                     <button type="button" class="btn btn-outline-danger btn-sm remove-player-btn" title="刪除此球員">✕</button>
                                 </div>
                             </div>
@@ -165,9 +173,6 @@
                                         @if($record->tournament)
                                             <span class="badge bg-secondary">{{ $record->tournament }}</span>
                                         @endif
-                                        @if($record->round_tag)
-                                            <span class="badge bg-warning text-dark">{{ $record->round_tag }}</span>
-                                        @endif
                                         @if($record->category)
                                             <span class="badge bg-info text-dark">{{ $record->category }}</span>
                                         @endif
@@ -206,48 +211,55 @@
                     </div>
                 </div>
 
-                <!-- 單場多局詳情 Modal -->
+                <!-- 單場多局詳情 Modal（完整顯示背號與 6 大項成功/失誤） -->
                 <div class="modal fade" id="boxScoreModal-{{ $record->id }}" tabindex="-1" aria-hidden="true">
-                    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+                    <div class="modal-dialog modal-xl modal-dialog-scrollable">
                         <div class="modal-content bg-dark text-white border-info">
                             <div class="modal-header border-secondary">
-                                <h5 class="modal-title">
-                                    {{ $record->match_date }} vs {{ $record->opponent }}（局數 {{ $record->sets_won }} : {{ $record->sets_lost }}）
-                                </h5>
+                                <div>
+                                    <h5 class="modal-title fw-bold mb-0">
+                                        {{ $record->match_date }} vs {{ $record->opponent }}（局數 {{ $record->sets_won }} : {{ $record->sets_lost }}）
+                                    </h5>
+                                    <small class="text-secondary">
+                                        {{ $record->tournament }} {{ $record->category ? '｜' . $record->category : '' }} ｜ 數據格式：成功 / <span class="text-danger">失誤</span>
+                                    </small>
+                                </div>
                                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                             </div>
                             <div class="modal-body">
                                 @foreach($record->sets_data as $index => $set)
                                     <div class="mb-4">
-                                        <h6 class="text-info fw-bold border-bottom border-secondary pb-1">
+                                        <h6 class="text-info fw-bold border-bottom border-secondary pb-2 mb-2">
                                             第 {{ $index + 1 }} 局（比分 {{ $set['score_us'] }} : {{ $set['score_them'] }}）
                                         </h6>
                                         @if(empty($set['players']))
                                             <p class="text-secondary small">本局未記錄個人球員數據</p>
                                         @else
                                             <div class="table-responsive">
-                                                <table class="table table-dark table-sm table-bordered text-center align-middle mb-0">
+                                                <table class="table table-dark table-sm table-bordered table-hover text-center align-middle mb-0">
                                                     <thead>
-                                                        <tr class="text-secondary">
-                                                            <th>球員</th>
-                                                            <th>發球得分</th>
-                                                            <th>發球失誤</th>
-                                                            <th>攻擊得分</th>
-                                                            <th>攻擊失誤</th>
-                                                            <th>攔網得分</th>
-                                                            <th>防守失誤</th>
+                                                        <tr class="text-secondary small">
+                                                            <th style="width: 65px;">背號</th>
+                                                            <th>球員姓名</th>
+                                                            <th>發球</th>
+                                                            <th>接發</th>
+                                                            <th>舉球</th>
+                                                            <th>攻擊</th>
+                                                            <th>攔網</th>
+                                                            <th>防守</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody>
                                                         @foreach($set['players'] as $player)
                                                             <tr>
+                                                                <td class="text-info fw-bold">{{ $player['number'] ?? '-' }}</td>
                                                                 <td class="fw-bold">{{ $player['name'] }}</td>
-                                                                <td>{{ $player['serve_win'] }}</td>
-                                                                <td>{{ $player['serve_err'] }}</td>
-                                                                <td>{{ $player['attack_win'] }}</td>
-                                                                <td>{{ $player['attack_err'] }}</td>
-                                                                <td>{{ $player['block_win'] }}</td>
-                                                                <td>{{ $player['def_err'] }}</td>
+                                                                <td>{{ $player['serve_win'] ?? 0 }} / <span class="text-danger">{{ $player['serve_err'] ?? 0 }}</span></td>
+                                                                <td>{{ $player['receive_win'] ?? 0 }} / <span class="text-danger">{{ $player['receive_err'] ?? 0 }}</span></td>
+                                                                <td>{{ $player['set_win'] ?? 0 }} / <span class="text-danger">{{ $player['set_err'] ?? 0 }}</span></td>
+                                                                <td>{{ $player['attack_win'] ?? 0 }} / <span class="text-danger">{{ $player['attack_err'] ?? 0 }}</span></td>
+                                                                <td>{{ $player['block_win'] ?? 0 }} / <span class="text-danger">{{ $player['block_err'] ?? 0 }}</span></td>
+                                                                <td>{{ $player['def_win'] ?? 0 }} / <span class="text-danger">{{ $player['def_err'] ?? 0 }}</span></td>
                                                             </tr>
                                                         @endforeach
                                                     </tbody>

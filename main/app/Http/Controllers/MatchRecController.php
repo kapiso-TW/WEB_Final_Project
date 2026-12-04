@@ -12,7 +12,7 @@ class MatchRecController extends Controller
     {
         $userTeam = Auth::user()->team ?? null;
 
-        // 1. 只撈取登入者所屬隊伍的比賽紀錄
+        // 1. 撈取登入者所屬隊伍的比賽紀錄
         $records = DB::table('match_records')
             ->when($userTeam, function ($query, $userTeam) {
                 return $query->where('team', $userTeam);
@@ -21,12 +21,12 @@ class MatchRecController extends Controller
             ->orderByDesc('id')
             ->get();
 
-        // 2. 將每筆紀錄的 sets_data 從 JSON 字串解開成陣列，方便前端直接跑迴圈
+        // 2. 將 sets_data 從 JSON 字串解回陣列
         foreach ($records as $record) {
             $record->sets_data = json_decode($record->sets_data, true) ?? [];
         }
 
-        // 3. 撈取同隊球員名單供前端輸入表單使用
+        // 3. 撈取同隊球員名單（供 datalist 自動提示）
         $players = DB::table('users')
             ->when($userTeam, function ($query, $userTeam) {
                 return $query->where('team', $userTeam);
@@ -38,24 +38,30 @@ class MatchRecController extends Controller
 
     public function store(Request $request)
     {
-        // 後端完整驗證（包含各局比分與球員 6 項數據的整數防呆）
+        // 後端完整驗證（完全對齊你 Blade 的欄位名稱與上限）
         $validated = $request->validate([
             'match_date' => ['required', 'date'],
-            'tournament' => ['nullable', 'string', 'max:50'],
-            'round_tag'  => ['nullable', 'string', 'max:30'],
-            'category'   => ['nullable', 'string', 'max:30'],
+            'tournament' => ['required', 'string', 'max:255'],
+            'category'   => ['required', 'string', 'max:255'],
             'opponent'   => ['required', 'string', 'max:255'],
             'sets'       => ['required', 'array', 'min:1', 'max:5'],
-            'sets.*.score_us'   => ['required', 'integer', 'min:0'],
-            'sets.*.score_them' => ['required', 'integer', 'min:0'],
+            'sets.*.score_us'   => ['required', 'integer', 'min:0', 'max:999'],
+            'sets.*.score_them' => ['required', 'integer', 'min:0', 'max:999'],
             'sets.*.players'    => ['nullable', 'array'],
-            'sets.*.players.*.name'       => ['nullable', 'string', 'max:50'],
-            'sets.*.players.*.serve_win'  => ['nullable', 'integer', 'min:0'],
-            'sets.*.players.*.serve_err'  => ['nullable', 'integer', 'min:0'],
-            'sets.*.players.*.attack_win' => ['nullable', 'integer', 'min:0'],
-            'sets.*.players.*.attack_err' => ['nullable', 'integer', 'min:0'],
-            'sets.*.players.*.block_win'  => ['nullable', 'integer', 'min:0'],
-            'sets.*.players.*.def_err'    => ['nullable', 'integer', 'min:0'],
+            'sets.*.players.*.name'        => ['nullable', 'string', 'max:255'],
+            'sets.*.players.*.number'      => ['nullable', 'string', 'max:20'],
+            'sets.*.players.*.serve_win'   => ['nullable', 'integer', 'min:0', 'max:999'],
+            'sets.*.players.*.serve_err'   => ['nullable', 'integer', 'min:0', 'max:999'],
+            'sets.*.players.*.receive_win' => ['nullable', 'integer', 'min:0', 'max:999'],
+            'sets.*.players.*.receive_err' => ['nullable', 'integer', 'min:0', 'max:999'],
+            'sets.*.players.*.set_win'     => ['nullable', 'integer', 'min:0', 'max:999'],
+            'sets.*.players.*.set_err'     => ['nullable', 'integer', 'min:0', 'max:999'],
+            'sets.*.players.*.attack_win'  => ['nullable', 'integer', 'min:0', 'max:999'],
+            'sets.*.players.*.attack_err'  => ['nullable', 'integer', 'min:0', 'max:999'],
+            'sets.*.players.*.block_win'   => ['nullable', 'integer', 'min:0', 'max:999'],
+            'sets.*.players.*.block_err'   => ['nullable', 'integer', 'min:0', 'max:999'],
+            'sets.*.players.*.def_win'     => ['nullable', 'integer', 'min:0', 'max:999'],
+            'sets.*.players.*.def_err'     => ['nullable', 'integer', 'min:0', 'max:999'],
         ]);
 
         $setsWon = 0;
@@ -68,7 +74,7 @@ class MatchRecController extends Controller
             $scoreUs = (int) $set['score_us'];
             $scoreThem = (int) $set['score_them'];
 
-            // 統計整場總得分與勝敗局數
+            // 統計整場勝敗局與總得分
             $totalUs += $scoreUs;
             $totalThem += $scoreThem;
             if ($scoreUs > $scoreThem) {
@@ -77,17 +83,24 @@ class MatchRecController extends Controller
                 $setsLost++;
             }
 
-            // 沿用你原本的寫法：過濾掉沒有填寫球員姓名的空白列
+            // 過濾沒填寫球員姓名的空白列，並整理背號與 12 項數據
             $players = collect($set['players'] ?? [])
                 ->filter(fn($p) => !empty(trim($p['name'] ?? '')))
                 ->map(fn($p) => [
-                    'name'       => trim($p['name']),
-                    'serve_win'  => (int) ($p['serve_win'] ?? 0),
-                    'serve_err'  => (int) ($p['serve_err'] ?? 0),
-                    'attack_win' => (int) ($p['attack_win'] ?? 0),
-                    'attack_err' => (int) ($p['attack_err'] ?? 0),
-                    'block_win'  => (int) ($p['block_win'] ?? 0),
-                    'def_err'    => (int) ($p['def_err'] ?? 0),
+                    'name'        => trim($p['name']),
+                    'number'      => trim($p['number'] ?? ''),
+                    'serve_win'   => (int) ($p['serve_win'] ?? 0),
+                    'serve_err'   => (int) ($p['serve_err'] ?? 0),
+                    'receive_win' => (int) ($p['receive_win'] ?? 0),
+                    'receive_err' => (int) ($p['receive_err'] ?? 0),
+                    'set_win'     => (int) ($p['set_win'] ?? 0),
+                    'set_err'     => (int) ($p['set_err'] ?? 0),
+                    'attack_win'  => (int) ($p['attack_win'] ?? 0),
+                    'attack_err'  => (int) ($p['attack_err'] ?? 0),
+                    'block_win'   => (int) ($p['block_win'] ?? 0),
+                    'block_err'   => (int) ($p['block_err'] ?? 0),
+                    'def_win'     => (int) ($p['def_win'] ?? 0),
+                    'def_err'     => (int) ($p['def_err'] ?? 0),
                 ])
                 ->values()
                 ->all();
@@ -102,9 +115,8 @@ class MatchRecController extends Controller
         DB::table('match_records')->insert([
             'team'             => Auth::user()->team ?? $request->input('team'),
             'match_date'       => $validated['match_date'],
-            'tournament'       => $validated['tournament'] ?? null,
-            'round_tag'        => $validated['round_tag'] ?? null,
-            'category'         => $validated['category'] ?? null,
+            'tournament'       => $validated['tournament'],
+            'category'         => $validated['category'],
             'opponent'         => $validated['opponent'],
             'sets_won'         => $setsWon,
             'sets_lost'        => $setsLost,
