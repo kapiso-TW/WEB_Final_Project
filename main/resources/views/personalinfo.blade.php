@@ -1,6 +1,6 @@
 @extends('layouts.app')
 @push('styles')
-    @vite(['resources/css/personalinfo.scss'])
+    @vite(['resources/css/personalinfo.css'])
 @endpush
 
 {{-- view content --}}
