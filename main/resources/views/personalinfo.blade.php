@@ -45,22 +45,22 @@
                         <div class="row g-3 mb-4">
                             <div class="col-12">
                                 <label class="form-label">姓名</label>
-                                <input type="text" name="name" class="form-control bg-dark text-white border-secondary" value="{{ $user->name }}" required>
+                                <input type="text" name="name" maxlength="250" class="form-control bg-dark text-white border-secondary" value="{{ $user->name }}" required>
                             </div>
                             <div class="col-md-4">
                                 <label class="form-label">暱稱</label>
-                                <input type="text" name="nickname" class="form-control bg-dark text-white border-secondary" value="{{ $user->nickname }}">
+                                <input type="text" name="nickname" maxlength="250" class="form-control bg-dark text-white border-secondary" value="{{ $user->nickname }}">
                             </div>
                             <div class="col-md-4">
                                 <label class="form-label">身高 (cm)</label>
-                                <input type="number" name="height" class="form-control bg-dark text-white border-secondary" value="{{ $user->height }}">
+                                <input type="number" name="height" min="0" max="250" class="form-control bg-dark text-white border-secondary" value="{{ $user->height }}">
                             </div>
                         </div>
                         <h6 class="text-info mb-3">球隊資訊</h6>
                         <div class="row g-3 mb-4">
                             <div class="col-md-3">
                                 <label class="form-label">隊伍名稱</label>
-                                <input type="text" name="team" class="form-control bg-dark text-white border-secondary" value="{{ $user->team }}" required>
+                                <input type="text" name="team" maxlength="250" class="form-control bg-dark text-white border-secondary" value="{{ $user->team }}" required>
                             </div>
                             <div class="col-md-3">
                                 <label class="form-label">分類</label>
@@ -80,7 +80,7 @@
                             </div>
                             <div class="col-md-3">
                                 <label class="form-label">背號</label>
-                                <input type="number" name="number" class="form-control bg-dark text-white border-secondary" value="{{ $user->number }}">
+                                <input type="number" name="number" min="0" max="999" class="form-control bg-dark text-white border-secondary" value="{{ $user->number }}">
                             </div>
                         </div>
                         <h6 class="text-info mb-3">場上定位</h6>
