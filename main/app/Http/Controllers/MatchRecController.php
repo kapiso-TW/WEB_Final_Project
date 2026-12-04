@@ -18,7 +18,6 @@ class MatchRecController extends Controller
 
         $records = DB::table('match_records')
             ->where('team', $user->team)
-            ->orWhere('opponent_name', $user->team)
             ->orderByDesc('id')
             ->get();
 
