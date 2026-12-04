@@ -1,3 +1,20 @@
+// 只有登入頁會載入這個檔案，所以可以直接設定 body
+body {
+    min-height: 100vh;
+    margin: 0;
+    display: flex;
+    align-items: center;     // 垂直置中
+    justify-content: center; // 水平置中
+}
+
+form {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
+
 .box {
     width: 50%;
+    max-width: 420px; // 大螢幕不要太寬
+    min-width: 280px; // 手機不要太窄
 }

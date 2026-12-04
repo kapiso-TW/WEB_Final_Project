@@ -1,6 +1,6 @@
 @extends('layouts.app')
 @push('styles')
-    @vite(['resources/css/personalinfo.scss'])
+    @vite(['resources/css/personalinfo.css'])
 @endpush
 
 {{-- view content --}}
@@ -12,24 +12,26 @@
         </div>
     @endif
 
-    <h2>個人資料</h2>
-    <div class="card p-3">
-        <h3>{{ $user->name }}</h3>
-        <div>
-            <span>{{ $user->team ?? '未設定隊伍' }}</span>
-            <span>{{ $user->group ?? '未分類' }}</span>
-            <span>{{ $user->status ?? '現役球員' }}</span>
-            <span>#{{ $user->number ?? '0' }}</span>
-        </div>
-        <div class="row mt-3">
-            <div class="col">
-                <small>身高 (cm)</small>
-                <div>{{ $user->height ?? '未設定' }}</div>
+    <div class="personal-info-page">
+        <h2>個人資料</h2>
+        <div class="card profile-card p-3">
+            <h3>{{ $user->name }}</h3>
+            <div class="profile-card__meta">
+                <span>{{ $user->team ?? '未設定隊伍' }}</span>
+                <span>{{ $user->group ?? '未分類' }}</span>
+                <span>{{ $user->status ?? '現役球員' }}</span>
+                <span>#{{ $user->number ?? '0' }}</span>
             </div>
+            <div class="row profile-card__stats">
+                <div class="col">
+                    <small>身高 (cm)</small>
+                    <div class="stat-value">{{ $user->height ?? '未設定' }}</div>
+                </div>
+            </div>
+            <button type="button" class="btn btn-outline-info w-100 mt-3" data-bs-toggle="modal" data-bs-target="#editProfileModal">
+                編輯個人資料
+            </button>
         </div>
-        <button type="button" class="btn btn-outline-info w-100 mt-3" data-bs-toggle="modal" data-bs-target="#editProfileModal">
-            編輯個人資料
-        </button>
     </div>
     <div class="modal fade" id="editProfileModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-centered">
