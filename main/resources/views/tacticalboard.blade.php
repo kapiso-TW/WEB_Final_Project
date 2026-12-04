@@ -1,6 +1,6 @@
 @extends('layouts.app')
 @push('styles')
-    @vite(['resources/css/tacticalboard.css'])
+    @vite(['resources/css/tacticalboard.scss'])
 @endpush
 
 {{-- view content --}}

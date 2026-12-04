@@ -1,6 +1,6 @@
 @extends('layouts.app')
 @push('styles')
-    @vite(['resources/css/matchrec.css'])
+    @vite(['resources/css/matchrec.scss'])
 @endpush
 
 @section('content')

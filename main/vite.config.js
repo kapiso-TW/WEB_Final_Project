@@ -6,11 +6,11 @@ export default defineConfig({
     plugins: [
         laravel({
             input: [
-                'resources/css/app.css',
-                'resources/css/login.css',
-                'resources/css/matchrec.css',
-                'resources/css/personalinfo.css',
-                'resources/css/tacticalboard.css',
+                'resources/css/app.scss',
+                'resources/css/login.scss',
+                'resources/css/matchrec.scss',
+                'resources/css/personalinfo.scss',
+                'resources/css/tacticalboard.scss',
                 'resources/js/app.js',
             ],
             refresh: true,

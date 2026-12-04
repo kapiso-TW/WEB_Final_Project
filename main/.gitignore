@@ -27,3 +27,5 @@ Homestead.yaml
 Thumbs.db
 *.css.map
 *.kapiso
+# SCSS 由 Vite 編譯，不要提交編譯後的 css
+/resources/css/*.css
