@@ -1,4 +1,7 @@
 @extends('layouts.app')
+@push('styles')
+    @vite(['resources/css/matchrec.css'])
+@endpush
 
 @section('content')
     @if (session('success'))
