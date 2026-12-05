@@ -48,11 +48,11 @@
                         <input type="date" name="match_date" class="form-control" value="{{ date('Y-m-d') }}" required>
                     </div>
                     <div class="col-md-3">
-                        <label class="form-label">盃賽名稱</label>
+                        <label class="form-label">盃賽名稱</label> <span class="text-danger">*</span>
                         <input type="text" name="tournament" class="form-control" placeholder="例如：系際盃" required maxlength="255">
                     </div>
                     <div class="col-md-2">
-                        <label class="form-label">組別</label>
+                        <label class="form-label">組別</label> <span class="text-danger">*</span>
                         <input type="text" name="category" class="form-control" placeholder="例如：男排" required maxlength="255">
                     </div>
                     <div class="col-md-2">
