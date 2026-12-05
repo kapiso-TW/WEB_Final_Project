@@ -55,7 +55,7 @@
                             </div>
                             <div class="col-md-4">
                                 <label class="form-label">身高 (cm)</label>
-                                <input type="number" name="height" min="0" max="250" class="form-control bg-dark text-white border-secondary" value="{{ $user->height }}">
+                                <input type="number" step="0.01" name="height" min="0" max="250" class="form-control bg-dark text-white border-secondary" value="{{ $user->height }}">
                             </div>
                         </div>
                         <h6 class="text-info mb-3">球隊資訊</h6>
