@@ -35,6 +35,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/tacticalboard', [TacticalBoardController::class, 'show'])
         ->name('tacticalboard');
 
+    Route::post('/tacticalboard/store', [TacticalBoardController::class, 'store'])
+        ->name('tacticalboard.store');
+
+    Route::post('/tacticalboard/{id}/delete', [TacticalBoardController::class, 'destroy'])
+        ->name('tacticalboard.destroy');
+
     Route::get('/trainingmenu', [TrainingMenuController::class, 'show'])
         ->name('trainingmenu');
 
@@ -49,4 +55,5 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/trainingmenu/{id}/delete', [TrainingMenuController::class, 'destroy'])
         ->name('trainingmenu.destroy');
+
 });
