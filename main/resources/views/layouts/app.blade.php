@@ -43,6 +43,11 @@
                         戰術板
                     </a>
                 </li>
+                <li class="nav-item">
+                    <a href="{{ route('trainingmenu') }}" class="nav-link {{ request()->routeIs('trainingmenu') ? 'active bg-primary text-white rounded' : 'text-light' }}">
+                    訓練菜單
+                    </a>
+                </li>
             </ul>
         </aside>
 

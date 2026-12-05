@@ -11,6 +11,7 @@ export default defineConfig({
                 'resources/css/matchrec.css',
                 'resources/css/personalinfo.css',
                 'resources/css/tacticalboard.css',
+                'resources/css/trainingmenu.css',
                 'resources/js/app.js',
             ],
             refresh: true,

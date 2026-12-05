@@ -8,6 +8,7 @@ use App\Http\Controllers\MatchRecController;
 use App\Http\Controllers\TacticalBoardController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\TrainingMenuController;
 
 Route::get('/', [HomeController::class, 'index'])
     ->name('login');
@@ -33,4 +34,19 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/tacticalboard', [TacticalBoardController::class, 'show'])
         ->name('tacticalboard');
+
+    Route::get('/trainingmenu', [TrainingMenuController::class, 'show'])
+        ->name('trainingmenu');
+
+    Route::post('/trainingmenu/item/store', [TrainingMenuController::class, 'storeItem'])
+        ->name('trainingmenu.item.store');
+
+    Route::post('/trainingmenu/item/{id}/delete', [TrainingMenuController::class, 'destroyItem'])
+        ->name('trainingmenu.item.destroy');
+
+    Route::post('/trainingmenu/store', [TrainingMenuController::class, 'store'])
+        ->name('trainingmenu.store');
+
+    Route::post('/trainingmenu/{id}/delete', [TrainingMenuController::class, 'destroy'])
+        ->name('trainingmenu.destroy');
 });
