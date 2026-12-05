@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Test User',
                 'password' => Hash::make('123'),
+                'team' => 'Test Team',
             ]
         );
     }
