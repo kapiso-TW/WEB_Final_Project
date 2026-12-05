@@ -22,14 +22,20 @@
   align-items: center;
 }
 
-.tm-add select {
+.tm-add > select {
   flex: 1;
   min-width: 120px;
   width: auto;
 }
 
-.tm-add input[type=time] {
-  width: 130px;
+.tm-time-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tm-time-group select {
+  width: 78px;
 }
 
 .tm-list, .tm-rows {

@@ -4,8 +4,9 @@
 .tm-muted { color: #6c757d; font-size: .85rem; }
 
 .tm-add { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.tm-add select { flex: 1; min-width: 120px; width: auto; }
-.tm-add input[type="time"] { width: 130px; }
+.tm-add > select { flex: 1; min-width: 120px; width: auto; }
+.tm-time-group { display: flex; align-items: center; gap: 4px; }
+.tm-time-group select { width: 78px; }
 
 .tm-list, .tm-rows { list-style: none; padding: 0; margin: 12px 0 0; }
 .tm-list li, .tm-rows li {

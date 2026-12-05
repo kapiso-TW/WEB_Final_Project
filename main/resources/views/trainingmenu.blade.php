@@ -11,6 +11,20 @@
         $axisEnd   = 22 * 60;
         $toMin = fn ($t) => (int) substr($t, 0, 2) * 60 + (int) substr($t, 3, 2);
         $totalMinutes = $sessions->sum('minutes');
+
+        // 分鐘選單的間隔：1 = 00~59 每分鐘都能選；想改成 5 分鐘一格就改成 5
+        $minuteStep = 1;
+
+        // 開始時間預設接在當天最後一個時段的結束時間
+        $defaultHour = null;
+        $defaultMinute = null;
+        if ($sessions->isNotEmpty()) {
+            [$h, $m] = array_map('intval', explode(':', $sessions->last()->end_time));
+            if ($m % $minuteStep === 0) {
+                $defaultHour = $h;
+                $defaultMinute = $m;
+            }
+        }
     @endphp
 
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
@@ -80,9 +94,37 @@
                             <option value="{{ $item->id }}" @selected(old('item_id') == $item->id)>{{ $item->name }}</option>
                         @endforeach
                     </select>
-                    <input type="time" name="start_time" class="form-control" value="{{ old('start_time') }}" required>
+                    <div class="tm-time-group">
+                        <select name="start_hour" class="form-select" aria-label="開始（時）" required>
+                            <option value="">時</option>
+                            @for ($h = 0; $h < 24; $h++)
+                                <option value="{{ $h }}" @selected((string) old('start_hour', $defaultHour) === (string) $h)>{{ sprintf('%02d', $h) }}</option>
+                            @endfor
+                        </select>
+                        <span>:</span>
+                        <select name="start_minute" class="form-select" aria-label="開始（分）" required>
+                            <option value="">分</option>
+                            @for ($m = 0; $m < 60; $m += $minuteStep)
+                                <option value="{{ $m }}" @selected((string) old('start_minute', $defaultMinute) === (string) $m)>{{ sprintf('%02d', $m) }}</option>
+                            @endfor
+                        </select>
+                    </div>
                     <span>到</span>
-                    <input type="time" name="end_time" class="form-control" value="{{ old('end_time') }}" required>
+                    <div class="tm-time-group">
+                        <select name="end_hour" class="form-select" aria-label="結束（時）" required>
+                            <option value="">時</option>
+                            @for ($h = 0; $h < 24; $h++)
+                                <option value="{{ $h }}" @selected((string) old('end_hour') === (string) $h)>{{ sprintf('%02d', $h) }}</option>
+                            @endfor
+                        </select>
+                        <span>:</span>
+                        <select name="end_minute" class="form-select" aria-label="結束（分）" required>
+                            <option value="">分</option>
+                            @for ($m = 0; $m < 60; $m += $minuteStep)
+                                <option value="{{ $m }}" @selected((string) old('end_minute') === (string) $m)>{{ sprintf('%02d', $m) }}</option>
+                            @endfor
+                        </select>
+                    </div>
                     <button type="submit" class="btn btn-primary text-nowrap">加入</button>
                 </form>
             @endif
