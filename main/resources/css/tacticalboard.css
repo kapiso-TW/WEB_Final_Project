@@ -36,7 +36,9 @@
   width: 100%;
   height: auto;
   touch-action: none;
-  user-select: none;
+  -webkit-user-select: none;
+     -moz-user-select: none;
+          user-select: none;
 }
 
 #tb-court.draw {
@@ -128,4 +130,4 @@
 .tb-value {
   font-size: 0.85rem;
   min-width: 42px;
-}
+}/*# sourceMappingURL=tacticalboard.css.map */
