@@ -1,4 +1,8 @@
 @charset "UTF-8";
+body {
+  background-color: var(--color-bg);
+}
+
 .tb-layout {
   display: grid;
   grid-template-columns: 1fr 300px;
@@ -130,4 +134,4 @@
 .tb-value {
   font-size: 0.85rem;
   min-width: 42px;
-}/*# sourceMappingURL=tacticalboard.css.map */
+}

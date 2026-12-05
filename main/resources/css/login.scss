@@ -1,5 +1,6 @@
 // 只有登入頁會載入這個檔案，所以可以直接設定 body
 body {
+    background-color: var(--color-bg);
     min-height: 100vh;
     margin: 0;
     display: flex;

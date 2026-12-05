@@ -1,6 +1,7 @@
 @extends('layouts.app')
 @push('styles')
     @vite(['resources/css/matchrec.css'])
+    @vite(['resources/css/variables.css'])
 @endpush
 
 @section('content')

@@ -1,15 +1,60 @@
-.tb-layout { display: grid; grid-template-columns: 1fr 300px; gap: 20px; }
-@media (max-width: 992px) { .tb-layout { grid-template-columns: 1fr; } }
+body{
+    background-color: var(--color-bg);
+}
 
-.tb-toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; align-items: center; }
-.tb-sep { width: 1px; align-self: stretch; background: #dee2e6; margin: 0 4px; }
+.tb-layout {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 20px;
+}
 
-.tb-board { border-radius: 10px; overflow: hidden; background: #223a5e; }
-#tb-court { display: block; width: 100%; height: auto; touch-action: none; user-select: none; }
-#tb-court.draw { cursor: crosshair; }
+@media (max-width: 992px) {
+    .tb-layout {
+        grid-template-columns: 1fr;
+    }
+}
 
-.tb-player { cursor: grab; }
-.tb-player:active { cursor: grabbing; }
+.tb-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+    align-items: center;
+}
+
+.tb-sep {
+    width: 1px;
+    align-self: stretch;
+    background: #dee2e6;
+    margin: 0 4px;
+}
+
+.tb-board {
+    border-radius: 10px;
+    overflow: hidden;
+    background: #223a5e;
+}
+
+#tb-court {
+    display: block;
+    width: 100%;
+    height: auto;
+    touch-action: none;
+    user-select: none;
+}
+
+#tb-court.draw {
+    cursor: crosshair;
+}
+
+.tb-player {
+    cursor: grab;
+}
+
+.tb-player:active {
+    cursor: grabbing;
+}
+
 .tb-player text {
     font: 700 22px system-ui, "Microsoft JhengHei", sans-serif;
     fill: #fff;
@@ -18,19 +63,73 @@
     dominant-baseline: central;
 }
 
-.tb-hint { color: #6c757d; font-size: .85rem; margin: 8px 2px 0; }
+.tb-hint {
+    color: #6c757d;
+    font-size: .85rem;
+    margin: 8px 2px 0;
+}
 
-.tb-saved { list-style: none; padding: 0; margin: 0; border-top: 1px solid #dee2e6; }
-.tb-saved li { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid #dee2e6; }
-.tb-saved li.current .tb-name { font-weight: 700; color: #0d6efd; }
-.tb-saved .tb-name { flex: 1; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tb-saved small { display: block; color: #6c757d; font-weight: 400; }
-.tb-saved form { margin: 0; }
-.tb-empty { color: #6c757d; font-size: .9rem; padding: 12px 0; }
+.tb-saved {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-top: 1px solid #dee2e6;
+}
+
+.tb-saved li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 0;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.tb-saved li.current .tb-name {
+    font-weight: 700;
+    color: #0d6efd;
+}
+
+.tb-saved .tb-name {
+    flex: 1;
+    cursor: pointer;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tb-saved small {
+    display: block;
+    color: #6c757d;
+    font-weight: 400;
+}
+
+.tb-saved form {
+    margin: 0;
+}
+
+.tb-empty {
+    color: #6c757d;
+    font-size: .9rem;
+    padding: 12px 0;
+}
 
 /* ---- 攻擊路線判斷 ---- */
-#tb-court.pick { cursor: pointer; }
+#tb-court.pick {
+    cursor: pointer;
+}
 
-.tb-label { font-size: .85rem; color: #495057; margin: 0; }
-.tb-range { width: 140px; margin: 0; }
-.tb-value { font-size: .85rem; min-width: 42px; }
+.tb-label {
+    font-size: .85rem;
+    color: #495057;
+    margin: 0;
+}
+
+.tb-range {
+    width: 140px;
+    margin: 0;
+}
+
+.tb-value {
+    font-size: .85rem;
+    min-width: 42px;
+}
