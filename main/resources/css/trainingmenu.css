@@ -51,6 +51,7 @@ body {
   padding: 0;
   max-height: 14rem;
   overflow-y: auto;
+  overscroll-behavior: contain;
   list-style: none;
 }
 

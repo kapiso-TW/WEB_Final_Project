@@ -19,7 +19,10 @@
 
         $totalMinutes = $sessions->sum('minutes');
 
-        $defaultStart = $sessions->last()?->end_time;
+        $defaultStart = $sessions->last()?->end_time ?? '18:00';
+        $startMinutes = $toMin($defaultStart);
+        $endMinutes = min($startMinutes + 30, 23 * 60 + 59);
+        $defaultEnd = $endMinutes > $startMinutes ? $formatAxis($endMinutes) : null;
     @endphp
 
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
@@ -58,10 +61,21 @@
 
             <ul class="tm-list">
                 @forelse ($items as $item)
+                    @php
+                        $itemUsage = $usage[$item->id] ?? null;
+                        $confirmText = $itemUsage
+                            ? "這個項目已排在 {$itemUsage->days} 天、共 {$itemUsage->total} 個時段，刪除會一併刪除這些時段，確定嗎？"
+                            : '確定刪除這個訓練項目？';
+                    @endphp
                     <li>
-                        <span>{{ $item->name }}</span>
+                        <span>
+                            {{ $item->name }}
+                            @if ($itemUsage)
+                                <small class="tm-muted">（已排 {{ $itemUsage->total }} 個時段）</small>
+                            @endif
+                        </span>
                         <form method="POST" action="{{ route('trainingmenu.item.destroy', $item->id) }}"
-                              onsubmit="return confirm('確定刪除這個訓練項目？')">
+                              data-confirm="{{ $confirmText }}" onsubmit="return confirm(this.dataset.confirm)">
                             @csrf
                             <input type="hidden" name="date" value="{{ $date }}">
                             <button type="submit" class="btn btn-sm btn-outline-danger">刪除</button>
@@ -108,7 +122,7 @@
                             <input type="text" name="{{ $side }}_time" id="tm-{{ $side }}-time" class="form-control"
                                    inputmode="numeric" maxlength="5" pattern="([01][0-9]|2[0-3]):?[0-5][0-9]"
                                    title="請輸入 24 小時制時間，例如 09:30 或 0930" placeholder="HH:MM"
-                                   value="{{ old($side . '_time', $side === 'start' ? $defaultStart : null) }}" required>
+                                   value="{{ old($side . '_time', $side === 'start' ? $defaultStart : $defaultEnd) }}" required>
                         </div>
                     @endforeach
                     <button type="submit" class="btn btn-primary text-nowrap">加入時段</button>
