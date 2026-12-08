@@ -1,29 +1,54 @@
 @extends('layouts.app')
 @push('styles')
     @vite(['resources/css/trainingmenu.css'])
-    @vite(['resources/css/variables.css'])
 @endpush
 
 {{-- view content --}}
 @section('content')
     @php
-        // 時間軸範圍 06:00 ~ 22:00
-        $axisStart = 6 * 60;
-        $axisEnd   = 22 * 60;
+        // 時間軸範圍 00:00 ~ 24:00
+        $axisStart = 0;
+        $axisEnd   = 24 * 60;
         $toMin = fn ($t) => (int) substr($t, 0, 2) * 60 + (int) substr($t, 3, 2);
         $totalMinutes = $sessions->sum('minutes');
 
-        // 分鐘選單的間隔：1 = 00~59 每分鐘都能選；想改成 5 分鐘一格就改成 5
-        $minuteStep = 1;
+        // 分鐘選單的間隔：1 = 每分鐘都能選；想改成 5 分鐘一格就改成 5
+        $minuteStep = 5;
 
-        // 開始時間預設接在當天最後一個時段的結束時間
-        $defaultHour = null;
-        $defaultMinute = null;
-        if ($sessions->isNotEmpty()) {
-            [$h, $m] = array_map('intval', explode(':', $sessions->last()->end_time));
-            if ($m % $minuteStep === 0) {
-                $defaultHour = $h;
-                $defaultMinute = $m;
+        // 當天還沒有任何時段時，開始時間預設幾點（時、分）
+        $fallbackStart = [18, 0];
+
+        // 開始時間預設接在當天最後一個時段的結束時間，結束時間預設再加 30 分鐘
+        $startAt    = $sessions->isNotEmpty()
+            ? array_map('intval', explode(':', $sessions->last()->end_time))
+            : $fallbackStart;
+        $startTotal = $startAt[0] * 60 + $startAt[1];
+        $endTotal   = min($startTotal + 30, 23 * 60 + 59);
+
+        // 對齊分鐘間隔
+        $snap       = fn ($total) => intdiv($total, 60) * 60 + intdiv($total % 60, $minuteStep) * $minuteStep;
+        $startTotal = $snap($startTotal);
+        $endTotal   = $snap($endTotal);
+
+        $defaults = [
+            'start_hour'   => intdiv($startTotal, 60),
+            'start_minute' => $startTotal % 60,
+            'end_hour'     => intdiv($endTotal, 60),
+            'end_minute'   => $endTotal % 60,
+        ];
+
+        // 四個時間下拉選單：開始（時、分）、結束（時、分）
+        $pickers = [];
+        foreach (['start' => '開始', 'end' => '結束'] as $key => $title) {
+            foreach (['hour' => ['時', 24, 1], 'minute' => ['分', 60, $minuteStep]] as $unit => $conf) {
+                $field = $key . '_' . $unit;
+                $pickers[] = [
+                    'field' => $field,
+                    'label' => $title . '（' . $conf[0] . '）',
+                    'max'   => $conf[1],
+                    'step'  => $conf[2],
+                    'value' => (int) old($field, $defaults[$field]),
+                ];
             }
         }
     @endphp
@@ -64,10 +89,21 @@
 
             <ul class="tm-list">
                 @forelse ($items as $item)
+                    @php
+                        $u = $usage[$item->id] ?? null;
+                        $confirmText = $u
+                            ? '這個項目已排在 ' . $u->days . ' 天、共 ' . $u->total . ' 個時段，刪除會一併刪除這些時段，確定嗎？'
+                            : '確定刪除這個訓練項目？';
+                    @endphp
                     <li>
-                        <span>{{ $item->name }}</span>
+                        <span>
+                            {{ $item->name }}
+                            @if ($u)
+                                <small class="tm-muted">（已排 {{ $u->total }} 個時段）</small>
+                            @endif
+                        </span>
                         <form method="POST" action="{{ route('trainingmenu.item.destroy', $item->id) }}"
-                              onsubmit="return confirm('確定刪除這個訓練項目？')">
+                              onsubmit="return confirm('{{ $confirmText }}')">
                             @csrf
                             <input type="hidden" name="date" value="{{ $date }}">
                             <button type="submit" class="btn btn-sm btn-outline-danger">刪除</button>
@@ -95,37 +131,29 @@
                             <option value="{{ $item->id }}" @selected(old('item_id') == $item->id)>{{ $item->name }}</option>
                         @endforeach
                     </select>
-                    <div class="tm-time-group">
-                        <select name="start_hour" class="form-select" aria-label="開始（時）" required>
-                            <option value="">時</option>
-                            @for ($h = 0; $h < 24; $h++)
-                                <option value="{{ $h }}" @selected((string) old('start_hour', $defaultHour) === (string) $h)>{{ sprintf('%02d', $h) }}</option>
-                            @endfor
-                        </select>
-                        <span>:</span>
-                        <select name="start_minute" class="form-select" aria-label="開始（分）" required>
-                            <option value="">分</option>
-                            @for ($m = 0; $m < 60; $m += $minuteStep)
-                                <option value="{{ $m }}" @selected((string) old('start_minute', $defaultMinute) === (string) $m)>{{ sprintf('%02d', $m) }}</option>
-                            @endfor
-                        </select>
-                    </div>
-                    <span>到</span>
-                    <div class="tm-time-group">
-                        <select name="end_hour" class="form-select" aria-label="結束（時）" required>
-                            <option value="">時</option>
-                            @for ($h = 0; $h < 24; $h++)
-                                <option value="{{ $h }}" @selected((string) old('end_hour') === (string) $h)>{{ sprintf('%02d', $h) }}</option>
-                            @endfor
-                        </select>
-                        <span>:</span>
-                        <select name="end_minute" class="form-select" aria-label="結束（分）" required>
-                            <option value="">分</option>
-                            @for ($m = 0; $m < 60; $m += $minuteStep)
-                                <option value="{{ $m }}" @selected((string) old('end_minute') === (string) $m)>{{ sprintf('%02d', $m) }}</option>
-                            @endfor
-                        </select>
-                    </div>
+                    @foreach ($pickers as $p)
+                        @if ($loop->index === 2)
+                            <span>到</span>
+                        @endif
+                        @if ($loop->index % 2 === 0)
+                            <div class="tm-time-group">
+                        @else
+                            <span>:</span>
+                        @endif
+                        <div class="dropdown tm-pick">
+                            <input type="hidden" name="{{ $p['field'] }}" value="{{ $p['value'] }}">
+                            <button type="button" class="btn btn-outline-secondary dropdown-toggle tm-pick-btn"
+                                    data-bs-toggle="dropdown" aria-expanded="false" aria-label="{{ $p['label'] }}">{{ sprintf('%02d', $p['value']) }}</button>
+                            <ul class="dropdown-menu tm-menu">
+                                @for ($i = 0; $i < $p['max']; $i += $p['step'])
+                                    <li><button type="button" class="dropdown-item {{ $i === $p['value'] ? 'active' : '' }}" data-value="{{ $i }}">{{ sprintf('%02d', $i) }}</button></li>
+                                @endfor
+                            </ul>
+                        </div>
+                        @if ($loop->index % 2 === 1)
+                            </div>
+                        @endif
+                    @endforeach
                     <button type="submit" class="btn btn-primary text-nowrap">加入</button>
                 </form>
             @endif
@@ -142,7 +170,7 @@
                     </div>
                 @endforeach
             </div>
-            <div class="tm-axis"><span>06:00</span><span>14:00</span><span>22:00</span></div>
+            <div class="tm-axis"><span>00:00</span><span>12:30</span><span>24:00</span></div>
 
             <ul class="tm-rows">
                 @forelse ($sessions as $s)
@@ -171,4 +199,29 @@
             </div>
         </div>
     </div>
+    <script>
+    (() => {
+        document.querySelectorAll('.tm-pick').forEach((pick) => {
+            const input = pick.querySelector('input[type="hidden"]');
+            const btn = pick.querySelector('.tm-pick-btn');
+            const menu = pick.querySelector('.tm-menu');
+            const items = pick.querySelectorAll('.dropdown-item');
+
+            items.forEach((item) => {
+                item.addEventListener('click', () => {
+                    input.value = item.dataset.value;
+                    btn.textContent = item.textContent;
+                    items.forEach((i) => i.classList.remove('active'));
+                    item.classList.add('active');
+                });
+            });
+
+            // 打開時，把目前選的那一格捲到選單中間
+            pick.addEventListener('shown.bs.dropdown', () => {
+                const active = menu.querySelector('.dropdown-item.active');
+                if (active) menu.scrollTop = active.offsetTop - (menu.clientHeight - active.offsetHeight) / 2;
+            });
+        });
+    })();
+    </script>
 @endsection

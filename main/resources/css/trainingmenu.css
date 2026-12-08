@@ -1,7 +1,4 @@
-body {
-  background-color: var(--color-bg);
-}
-
+@charset "UTF-8";
 .tm-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
@@ -38,19 +35,39 @@ body {
   gap: 4px;
 }
 
-.tm-time-group select {
-  width: 78px;
+/* 時、分下拉選單：最多同時顯示 11 行，其餘用捲軸，捲到頭就停 */
+.tm-pick .tm-pick-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 76px;
+  background: #fff;
+  color: #212529;
+  border-color: #ced4da;
 }
 
-.tm-list,
-.tm-rows {
+.tm-pick .tm-menu {
+  min-width: 76px;
+  width: 76px;
+  padding: 0;
+  max-height: 354px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.tm-pick .tm-menu .dropdown-item {
+  padding: 4px 16px;
+  line-height: 24px;
+  text-align: center;
+}
+
+.tm-list, .tm-rows {
   list-style: none;
   padding: 0;
   margin: 12px 0 0;
 }
 
-.tm-list li,
-.tm-rows li {
+.tm-list li, .tm-rows li {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -62,8 +79,7 @@ body {
   flex: 1;
 }
 
-.tm-list form,
-.tm-rows form {
+.tm-list form, .tm-rows form {
   margin: 0;
 }
 
