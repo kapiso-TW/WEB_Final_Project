@@ -36,7 +36,14 @@ class TrainingMenuController extends Controller
                 return $s;
             });
 
-        return view('trainingmenu', compact('items', 'sessions', 'date'));
+        // 每個項目被排進幾個時段、幾天，刪除前提醒用
+        $usage = DB::table('training_sessions')
+            ->select('item_id', DB::raw('COUNT(*) as total'), DB::raw('COUNT(DISTINCT training_date) as days'))
+            ->groupBy('item_id')
+            ->get()
+            ->keyBy('item_id');
+
+        return view('trainingmenu', compact('items', 'sessions', 'date', 'usage'));
     }
 
     // 新增訓練項目
@@ -62,19 +69,21 @@ class TrainingMenuController extends Controller
         return $this->backToMenu($request)->with('success', '訓練項目已儲存');
     }
 
-    // 刪除訓練項目（已排進菜單的不能刪）
+    // 刪除訓練項目：連同它在所有日期的時段一起刪除（畫面會先提醒）
     public function destroyItem(Request $request, $id)
     {
-        $used = DB::table('training_sessions')->where('item_id', $id)->exists();
+        $count = DB::table('training_sessions')->where('item_id', $id)->count();
 
-        if ($used) {
-            return $this->backToMenu($request)
-                ->withErrors(['item_name' => '這個項目已經排進訓練菜單，請先刪除對應的時段']);
-        }
+        // 先刪時段、再刪項目，兩步一起成功或一起取消
+        DB::transaction(function () use ($id) {
+            DB::table('training_sessions')->where('item_id', $id)->delete();
+            DB::table('training_items')->where('id', $id)->delete();
+        });
 
-        DB::table('training_items')->where('id', $id)->delete();
-
-        return $this->backToMenu($request)->with('success', '訓練項目已刪除');
+        return $this->backToMenu($request)->with(
+            'success',
+            $count > 0 ? '訓練項目已刪除，同時刪除了 ' . $count . ' 個時段' : '訓練項目已刪除'
+        );
     }
 
     // 新增一個訓練時段
