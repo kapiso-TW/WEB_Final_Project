@@ -12,8 +12,38 @@
         </div>
     @endif
 
+    @if ($errors->any())
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const modal = new bootstrap.Modal(
+                    document.getElementById('editProfileModal')
+                );
+
+                modal.show();
+            });
+        </script>
+    @endif
+    
     <div class="personal-info-page">
         <h1 class="page-title">個人資料</h1>
+
+        @if ($errors->any())
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <strong>資料驗證失敗：</strong>
+
+                <ul class="mb-0">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert">
+                </button>
+            </div>
+        @endif
+
         <div class="card profile-card">
             <div class="d-flex flex-wrap align-items-start justify-content-between gap-2">
                 <h2 class="h4 mb-0">{{ $user->name }}</h2>
@@ -57,7 +87,12 @@
                             </div>
                             <div class="col-md-4">
                                 <label class="form-label" for="profile-height">身高 (cm)</label>
-                                <input type="number" step="0.01" name="height" id="profile-height" min="0" max="250" class="form-control" value="{{ $user->height }}">
+                                <input type="number" step="0.01" name="height" id="profile-height" min="0" max="250" class="form-control @error('height') is-invalid @enderror" value="{{ old('height', $user->height) }}">
+                                @error('height')
+                                    <div class="invalid-feedback">
+                                        {{ $message }}
+                                    </div>
+                                @enderror
                             </div>
                         </div>
                         <h6 class="text-muted fw-bold mb-3">球隊資訊</h6>
@@ -68,19 +103,29 @@
                             </div>
                             <div class="col-md-3">
                                 <label class="form-label" for="profile-group">分類</label>
-                                <select name="group" id="profile-group" class="form-select">
+                                <select name="group" id="profile-group" class="form-select @error('group') is-invalid @enderror">
                                     <option value="男排" {{ $user->group == '男排' ? 'selected' : '' }}>男排</option>
                                     <option value="女排" {{ $user->group == '女排' ? 'selected' : '' }}>女排</option>
                                     <option value="混排" {{ $user->group == '混排' ? 'selected' : '' }}>混排</option>
                                 </select>
+                                @error('group')
+                                    <div class="invalid-feedback">
+                                        {{ $message }}
+                                    </div>
+                                @enderror
                             </div>
                             <div class="col-md-3">
                                 <label class="form-label" for="profile-status">狀態</label>
-                                <select name="status" id="profile-status" class="form-select">
+                                <select name="status" id="profile-status" class="form-select @error('status') is-invalid @enderror">
                                     <option value="現役" {{ $user->status == '現役' ? 'selected' : '' }}>現役</option>
                                     <option value="退隊" {{ $user->status == '退隊' ? 'selected' : '' }}>退隊</option>
                                     <option value="畢業" {{ $user->status == '畢業' ? 'selected' : '' }}>畢業</option>
                                 </select>
+                                @error('status')
+                                    <div class="invalid-feedback">
+                                        {{ $message }}
+                                    </div>
+                                @enderror
                             </div>
                             <div class="col-md-3">
                                 <label class="form-label" for="profile-number">背號</label>
@@ -91,13 +136,18 @@
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <label class="form-label" for="profile-main_position">主要位置</label>
-                                <select name="main_position" id="profile-main_position" class="form-select">
+                                <select name="main_position" id="profile-main_position" class="form-select @error('main_position') is-invalid @enderror">
                                     <option value="OH(主攻)" {{ $user->main_position == 'OH(主攻)' ? 'selected' : '' }}>OH(主攻)</option>
                                     <option value="OP(舉對)" {{ $user->main_position == 'OP(舉對)' ? 'selected' : '' }}>OP(舉對)</option>
                                     <option value="MB(攔中)" {{ $user->main_position == 'MB(攔中)' ? 'selected' : '' }}>MB(攔中)</option>
                                     <option value="S(舉球)" {{ $user->main_position == 'S(舉球)' ? 'selected' : '' }}>S(舉球)</option>
                                     <option value="L(自由)" {{ $user->main_position == 'L(自由)' ? 'selected' : '' }}>L(自由)</option>
                                 </select>
+                                @error('main_position')
+                                    <div class="invalid-feedback">
+                                        {{ $message }}
+                                    </div>
+                                @enderror
                             </div>
                         </div>
                     </div>

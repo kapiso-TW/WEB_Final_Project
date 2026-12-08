@@ -1,6 +1,6 @@
-@import "./variables.css";
-
 :root {
+    --color-bg: #f6f8fb;
+    --color-text: #1c2838;
     --surface: #fff;
     --text-muted: #526174;
     --border: #dce3eb;
