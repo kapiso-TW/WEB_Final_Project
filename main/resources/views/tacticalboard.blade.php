@@ -1,12 +1,11 @@
 @extends('layouts.app')
 @push('styles')
     @vite(['resources/css/tacticalboard.css'])
-    @vite(['resources/css/variables.css'])
 @endpush
 
 {{-- view content --}}
 @section('content')
-    <h2>戰術板</h2>
+    <h1 class="page-title">戰術板</h1>
 
     @if (session('success'))
         <div class="alert alert-success">{{ session('success') }}</div>
@@ -23,8 +22,11 @@
         {{-- 戰術板畫布 --}}
         <div>
             <div class="tb-toolbar">
-                <button id="tb-modeMove" class="btn btn-sm btn-primary" type="button">移動球員</button>
-                <button id="tb-modeDraw" class="btn btn-sm btn-outline-secondary" type="button">畫跑位</button>
+                <div class="tb-modes" role="group" aria-label="球場操作模式">
+                    <button id="tb-modeMove" class="btn btn-sm tb-mode" type="button" aria-pressed="true">移動球員</button>
+                    <button id="tb-modeDraw" class="btn btn-sm tb-mode" type="button" aria-pressed="false">畫跑位</button>
+                    <button id="tb-modeAttacker" class="btn btn-sm tb-mode" type="button" aria-pressed="false">指定攻擊手</button>
+                </div>
                 <button id="tb-undo" class="btn btn-sm btn-outline-secondary" type="button">復原</button>
                 <button id="tb-clear" class="btn btn-sm btn-outline-secondary" type="button">清除</button>
                 <span class="tb-sep"></span>
@@ -41,7 +43,6 @@
             </div>
 
             <div class="tb-toolbar">
-                <button id="tb-modeAttacker" class="btn btn-sm btn-outline-secondary" type="button">指定攻擊手</button>
                 <button id="tb-clearAttacker" class="btn btn-sm btn-outline-secondary" type="button">取消攻擊手</button>
                 <span class="tb-sep"></span>
                 <label for="tb-span" class="tb-label">攔網寬度</label>
@@ -50,11 +51,15 @@
             </div>
 
             <div class="tb-board">
-                <svg id="tb-court" viewBox="0 0 1000 560" role="img" aria-label="排球場地">
+                <svg id="tb-court" viewBox="0 0 1000 560" role="img" aria-label="排球場地" aria-describedby="tb-hint tb-legend">
                     <defs>
                         <marker id="tb-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
                             <path d="M0 0 L10 5 L0 10 z" fill="#111"/>
                         </marker>
+                        <pattern id="tb-blocked" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                            <rect width="12" height="12" fill="#bd3042" fill-opacity=".25"/>
+                            <path d="M 0 0 V 12" stroke="#5b1d2d" stroke-width="3" stroke-opacity=".75"/>
+                        </pattern>
                         <clipPath id="tb-clip"><rect id="tb-clipRect" x="0" y="70" width="1000" height="420"/></clipPath>
                     </defs>
                     <rect x="80" y="70" width="840" height="420" fill="#e2b274"/>
@@ -72,9 +77,13 @@
                     <g id="tb-playerLayer"></g>
                 </svg>
             </div>
-            <p class="tb-hint">
-                拖曳球員移動（不能越過網子）；連點兩下球員可改背號；「畫跑位」可畫箭頭。
-                按「指定攻擊手」再點一名球員，會顯示攻擊範圍：距網 0.5 m 內的對面球員視為攔網手，紅色是被攔網封住、綠色是空檔。
+            <ul class="tb-legend" id="tb-legend" hidden>
+                <li><span class="tb-legend__swatch tb-legend__swatch--blocked" aria-hidden="true"></span>攔網封鎖</li>
+                <li><span class="tb-legend__swatch tb-legend__swatch--open" aria-hidden="true"></span>攻擊空檔</li>
+            </ul>
+            <p class="tb-hint" id="tb-hint">
+                拖曳可移動球員，連點兩下可改背號。「畫跑位」可畫箭頭。
+                選擇「指定攻擊手」後點選球員，即可查看攻擊範圍。距網 0.5 m 內的對面球員視為攔網手。
             </p>
         </div>
 
@@ -101,10 +110,10 @@
             <ul class="tb-saved">
                 @forelse ($tactics as $tactic)
                     <li data-id="{{ $tactic->id }}">
-                        <span class="tb-name">
+                        <button type="button" class="tb-name">
                             {{ $tactic->name }}
                             <small>{{ $tactic->updated_label }}</small>
-                        </span>
+                        </button>
                         <form method="POST" action="{{ route('tacticalboard.destroy', $tactic->id) }}"
                               onsubmit="return confirm('確定刪除這個戰術？')">
                             @csrf
@@ -127,6 +136,7 @@
         const attackLayer = document.getElementById('tb-attackLayer');
         const blockLayer = document.getElementById('tb-blockLayer');
         const clipRect = document.getElementById('tb-clipRect');
+        const legend = document.getElementById('tb-legend');
         const idInput = document.getElementById('tactic_id');
         const nameInput = document.getElementById('tactic_name');
         const dataInput = document.getElementById('tactic_data');
@@ -297,6 +307,7 @@
         const renderAttack = (an) => {
             attackLayer.replaceChildren();
             blockLayer.replaceChildren();
+            legend.hidden = !an;
             if (!an) return;
             const { att, blockers, merged, open, half } = an;
             const homeSide = att.team === 'home';
@@ -307,7 +318,7 @@
             clipRect.setAttribute('height', COURT.y2 - COURT.y1);
 
             const g = el('g', { 'clip-path': 'url(#tb-clip)' });
-            merged.forEach((v) => g.appendChild(wedge(att, v[0], v[1], 'rgba(220,53,69,.30)')));
+            merged.forEach((v) => g.appendChild(wedge(att, v[0], v[1], 'url(#tb-blocked)')));
             open.forEach((v) => g.appendChild(wedge(att, v[0], v[1], 'rgba(25,135,84,.28)')));
             attackLayer.appendChild(g);
 
@@ -442,8 +453,7 @@
             svg.classList.toggle('draw', m === 'draw');
             svg.classList.toggle('pick', m === 'attacker');
             Object.keys(MODE_BTN).forEach((k) => {
-                document.getElementById(MODE_BTN[k]).className =
-                    'btn btn-sm ' + (k === m ? 'btn-primary' : 'btn-outline-secondary');
+                document.getElementById(MODE_BTN[k]).setAttribute('aria-pressed', String(k === m));
             });
         };
         document.getElementById('tb-modeMove').onclick = () => setMode('move');
@@ -513,8 +523,8 @@
             syncControls(); render(); markCurrent();
         };
 
-        document.querySelectorAll('.tb-saved li[data-id] .tb-name').forEach((span) => {
-            span.addEventListener('click', () => loadTactic(span.closest('li').dataset.id));
+        document.querySelectorAll('.tb-saved li[data-id] .tb-name').forEach((button) => {
+            button.addEventListener('click', () => loadTactic(button.closest('li').dataset.id));
         });
 
         document.getElementById('tb-new').onclick = () => {

@@ -21,26 +21,60 @@ body {
 }
 
 .tm-add {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  align-items: flex-end;
 }
 
-.tm-add>select {
-    flex: 1;
-    min-width: 120px;
-    width: auto;
+.tm-item-picker {
+  flex: 1 1 11rem;
+  min-width: 0;
+  max-width: 18rem;
 }
 
-.tm-time-group {
-    display: flex;
-    align-items: center;
-    gap: 4px;
+.tm-picker-search {
+  position: relative;
 }
 
-.tm-time-group select {
-    width: 78px;
+.tm-item-menu {
+  position: absolute;
+  z-index: 10;
+  inset: calc(100% + 0.25rem) 0 auto;
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  background: var(--surface);
+  box-shadow: 0 0.25rem 0.75rem rgb(28 40 56 / 12%);
+}
+
+.tm-item-options {
+  margin: 0;
+  padding: 0;
+  max-height: 14rem;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.tm-item-options li,
+.tm-no-matches {
+  padding: var(--space-1);
+  overflow-wrap: anywhere;
+}
+
+.tm-item-options li {
+  cursor: pointer;
+}
+
+.tm-item-options li:hover,
+.tm-item-options li.is-active,
+.tm-item-options li[aria-selected="true"] {
+  background: var(--accent-soft);
+  color: #143b78;
+}
+
+.tm-time-field {
+  flex: 0 1 6.25rem;
+  min-width: 0;
 }
 
 .tm-list,
@@ -138,4 +172,21 @@ body {
     font-size: .9rem;
     padding-top: 10px;
     margin-top: 4px;
+}
+
+.tm-name,
+.tm-list li > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 575.98px) {
+    .tm-rows li {
+        flex-wrap: wrap;
+        gap: var(--space-1);
+    }
+
+    .tm-rows .tm-time {
+        flex-basis: 100%;
+    }
 }

@@ -24,49 +24,38 @@
     </head>
 
     <body class="d-flex">
-        <!-- sidebar -->
-        <aside class="sidebar bg-dark text-white p-3" style="width: 240px; min-height: 100vh;">
-            <h5>系統選單</h5>
-            <ul class="nav flex-column mt-3">
-                <li class="nav-item">
-                    <a href="{{ route('personalinfo') }}" class="nav-link {{ request()->routeIs('personalinfo') ? 'active bg-primary text-white rounded' : 'text-light' }}">
-                        個人資料
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="{{ route('matchrec') }}" class="nav-link {{ request()->routeIs('matchrec') ? 'active bg-primary text-white rounded' : 'text-light' }}">
-                        比賽紀錄
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="{{ route('tacticalboard') }}" class="nav-link {{ request()->routeIs('tacticalboard') ? 'active bg-primary text-white rounded' : 'text-light' }}">
-                        戰術板
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="{{ route('trainingmenu') }}" class="nav-link {{ request()->routeIs('trainingmenu') ? 'active bg-primary text-white rounded' : 'text-light' }}">
-                    訓練菜單
-                    </a>
-                </li>
-            </ul>
+        <aside class="app-sidebar d-none d-lg-block flex-shrink-0 p-3">
+            <h2 class="h5 mb-3">系統選單</h2>
+            @include('layouts.navigation')
         </aside>
 
-        <!-- view -->
-        <div class="flex-grow-1 d-flex flex-column">
-            <!-- navbar -->
-            <header class="p-3 border-bottom d-flex justify-content-between align-items-center">
-                <span>Volleyball System</span>
-                <div class="d-flex align-items-center gap-3">
-                    <span>{{ Auth::user()->name }}</span>
-                    <form method="POST" action="{{ route('logout') }}" class="m-0">
+        <div class="app-sidebar offcanvas offcanvas-start d-lg-none" tabindex="-1" id="app-menu" aria-labelledby="app-menu-title">
+            <div class="offcanvas-header">
+                <h2 class="h5 offcanvas-title" id="app-menu-title">系統選單</h2>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="關閉選單"></button>
+            </div>
+            <div class="offcanvas-body">
+                @include('layouts.navigation')
+            </div>
+        </div>
+
+        <div class="app-workspace flex-grow-1">
+            <header class="app-header border-bottom d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" class="btn btn-sm btn-outline-secondary d-lg-none" data-bs-toggle="offcanvas"
+                            data-bs-target="#app-menu" aria-controls="app-menu">選單</button>
+                    <span class="fw-bold">Volleyball System</span>
+                </div>
+                <div class="app-account d-flex align-items-center gap-2">
+                    <span class="text-truncate">{{ Auth::user()->name }}</span>
+                    <form method="POST" action="{{ route('logout') }}" class="m-0 flex-shrink-0">
                         @csrf
                         <button type="submit" class="btn btn-sm btn-outline-secondary">登出</button>
                     </form>
                 </div>
             </header>
 
-            <!-- content -->
-            <main class="p-4">
+            <main class="app-main">
                 @yield('content')
             </main>
         </div>
