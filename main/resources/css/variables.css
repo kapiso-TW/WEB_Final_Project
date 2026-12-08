@@ -1,12 +1,4 @@
 :root {
-    --color-bg: #FAFAFA;
-    --color-blue: #316FF6;
-    --color-text: #222222;
+    --color-bg: #f6f8fb;
+    --color-text: #1c2838;
 }
-
-/*
-
-var(--color-bg) 
-var(--color-blue)
-
-*/

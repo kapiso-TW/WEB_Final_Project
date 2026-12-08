@@ -1,0 +1,116 @@
+@import "./variables.css";
+
+:root {
+    --surface: #fff;
+    --text-muted: #526174;
+    --border: #dce3eb;
+    --sidebar: #19283c;
+    --accent: #1756b5;
+    --accent-soft: #e7f0ff;
+    --focus: #1756b5;
+    --space-1: 0.5rem;
+    --space-2: 1rem;
+    --space-3: 1.5rem;
+    --space-4: 2rem;
+}
+
+body {
+    background: var(--color-bg);
+    color: var(--color-text);
+}
+
+.app-sidebar {
+    width: 240px;
+    background: var(--sidebar);
+    color: var(--surface);
+}
+
+aside.app-sidebar {
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+.app-sidebar.offcanvas {
+    width: min(18rem, 85vw);
+}
+
+.app-sidebar .nav-link {
+    color: #cfdae9;
+}
+
+.app-sidebar .nav-link[aria-current="page"] {
+    background: var(--accent-soft);
+    color: #143b78;
+    font-weight: 600;
+}
+
+.app-workspace,
+.app-account {
+    min-width: 0;
+}
+
+.app-account {
+    max-width: 100%;
+}
+
+.app-header {
+    padding: var(--space-2) var(--space-3);
+    background: var(--surface);
+}
+
+.app-main {
+    padding: var(--space-3);
+}
+
+.page-title {
+    margin: 0 0 var(--space-3);
+    font-size: clamp(1.5rem, 1.1rem + 1vw, 2rem);
+    font-weight: 700;
+}
+
+.app-main .card {
+    border-color: var(--border);
+}
+
+.app-main .btn-primary {
+    background-color: var(--accent);
+    border-color: var(--accent);
+}
+
+.app-main .btn-primary:hover {
+    background-color: #12448f;
+    border-color: #12448f;
+}
+
+.app-main .btn-outline-secondary {
+    color: var(--text-muted);
+    border-color: #788697;
+}
+
+.app-main .btn-outline-secondary:hover {
+    background: var(--accent-soft);
+    color: #143b78;
+}
+
+.app-main :focus-visible,
+.app-header :focus-visible,
+.app-sidebar :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+}
+
+.app-sidebar :focus-visible {
+    outline-color: #a9c8ff;
+}
+
+@media (max-width: 991.98px) {
+    .app-main,
+    .app-header {
+        padding: var(--space-2);
+    }
+
+    .app-main .form-control-sm,
+    .app-main .form-select-sm {
+        font-size: 1rem;
+    }
+}

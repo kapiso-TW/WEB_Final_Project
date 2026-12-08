@@ -89,10 +89,10 @@ class TrainingMenuController extends Controller
     // 新增一個訓練時段
     public function store(Request $request)
     {
-        // 時、分兩個下拉選單合成 H:i，後面的驗證和儲存都沿用原本的寫法
+        // 直接輸入的四位數時間與舊表單的時、分欄位都轉成 H:i。
         $request->merge([
-            'start_time' => $this->joinTime($request->input('start_hour'), $request->input('start_minute')),
-            'end_time'   => $this->joinTime($request->input('end_hour'), $request->input('end_minute')),
+            'start_time' => $this->normalizeTime($request->input('start_time') ?? $this->joinTime($request->input('start_hour'), $request->input('start_minute'))),
+            'end_time'   => $this->normalizeTime($request->input('end_time') ?? $this->joinTime($request->input('end_hour'), $request->input('end_minute'))),
         ]);
 
         $validated = $request->validate([
@@ -106,8 +106,8 @@ class TrainingMenuController extends Controller
             'start_time.required'    => '請填開始時間',
             'end_time.required'      => '請填結束時間',
             'end_time.after'         => '結束時間要晚於開始時間',
-            'start_time.date_format' => '時間格式不正確',
-            'end_time.date_format'   => '時間格式不正確',
+            'start_time.date_format' => '請輸入 24 小時制時間，例如 09:30 或 0930',
+            'end_time.date_format'   => '請輸入 24 小時制時間，例如 09:30 或 0930',
         ]);
 
         $date = $this->normalizeDate($validated['training_date']);
@@ -149,6 +149,15 @@ class TrainingMenuController extends Controller
         DB::table('training_sessions')->where('id', $id)->delete();
 
         return $this->backToMenu($request)->with('success', '訓練時段已刪除');
+    }
+
+    private function normalizeTime(mixed $time): mixed
+    {
+        if (is_string($time) && preg_match('/^[0-9]{4}$/D', $time)) {
+            return substr($time, 0, 2) . ':' . substr($time, 2);
+        }
+
+        return $time;
     }
 
     // 時 0~23、分 0~59 才合成 "HH:MM"，其餘回傳 null 讓驗證顯示「請填時間」

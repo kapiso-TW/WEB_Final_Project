@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class MatchRecController extends Controller
 {
@@ -52,16 +53,22 @@ class MatchRecController extends Controller
             'sets.*.players.*.number'      => ['nullable', 'string', 'max:20'],
             'sets.*.players.*.serve_win'   => ['nullable', 'integer', 'min:0', 'max:999'],
             'sets.*.players.*.serve_err'   => ['nullable', 'integer', 'min:0', 'max:999'],
+            'sets.*.players.*.serve_total' => ['nullable', 'integer', 'min:0', 'max:999'],
             'sets.*.players.*.receive_win' => ['nullable', 'integer', 'min:0', 'max:999'],
             'sets.*.players.*.receive_err' => ['nullable', 'integer', 'min:0', 'max:999'],
+            'sets.*.players.*.receive_total' => ['nullable', 'integer', 'min:0', 'max:999'],
             'sets.*.players.*.set_win'     => ['nullable', 'integer', 'min:0', 'max:999'],
             'sets.*.players.*.set_err'     => ['nullable', 'integer', 'min:0', 'max:999'],
+            'sets.*.players.*.set_total' => ['nullable', 'integer', 'min:0', 'max:999'],
             'sets.*.players.*.attack_win'  => ['nullable', 'integer', 'min:0', 'max:999'],
             'sets.*.players.*.attack_err'  => ['nullable', 'integer', 'min:0', 'max:999'],
+            'sets.*.players.*.attack_total' => ['nullable', 'integer', 'min:0', 'max:999'],
             'sets.*.players.*.block_win'   => ['nullable', 'integer', 'min:0', 'max:999'],
             'sets.*.players.*.block_err'   => ['nullable', 'integer', 'min:0', 'max:999'],
+            'sets.*.players.*.block_total' => ['nullable', 'integer', 'min:0', 'max:999'],
             'sets.*.players.*.def_win'     => ['nullable', 'integer', 'min:0', 'max:999'],
             'sets.*.players.*.def_err'     => ['nullable', 'integer', 'min:0', 'max:999'],
+            'sets.*.players.*.def_total' => ['nullable', 'integer', 'min:0', 'max:999'],
         ]);
 
         $setsWon = 0;
@@ -70,7 +77,7 @@ class MatchRecController extends Controller
         $totalThem = 0;
         $cleanedSets = [];
 
-        foreach ($validated['sets'] as $set) {
+        foreach ($validated['sets'] as $setIndex => $set) {
             $scoreUs = (int) $set['score_us'];
             $scoreThem = (int) $set['score_them'];
 
@@ -86,22 +93,31 @@ class MatchRecController extends Controller
             // 過濾沒填寫球員姓名的空白列，並整理背號與 12 項數據
             $players = collect($set['players'] ?? [])
                 ->filter(fn($p) => !empty(trim($p['name'] ?? '')))
-                ->map(fn($p) => [
-                    'name'        => trim($p['name']),
-                    'number'      => trim($p['number'] ?? ''),
-                    'serve_win'   => (int) ($p['serve_win'] ?? 0),
-                    'serve_err'   => (int) ($p['serve_err'] ?? 0),
-                    'receive_win' => (int) ($p['receive_win'] ?? 0),
-                    'receive_err' => (int) ($p['receive_err'] ?? 0),
-                    'set_win'     => (int) ($p['set_win'] ?? 0),
-                    'set_err'     => (int) ($p['set_err'] ?? 0),
-                    'attack_win'  => (int) ($p['attack_win'] ?? 0),
-                    'attack_err'  => (int) ($p['attack_err'] ?? 0),
-                    'block_win'   => (int) ($p['block_win'] ?? 0),
-                    'block_err'   => (int) ($p['block_err'] ?? 0),
-                    'def_win'     => (int) ($p['def_win'] ?? 0),
-                    'def_err'     => (int) ($p['def_err'] ?? 0),
-                ])
+                ->map(function ($player, $playerIndex) use ($setIndex) {
+                    $stats = [
+                        'name' => trim($player['name']),
+                        'number' => trim($player['number'] ?? ''),
+                    ];
+
+                    $metrics = ['serve' => '發球', 'receive' => '接發', 'set' => '舉球',
+                        'attack' => '攻擊', 'block' => '攔網', 'def' => '防守'];
+
+                    foreach ($metrics as $metric => $label) {
+                        $wins = (int) ($player[$metric . '_win'] ?? 0);
+                        $stats[$metric . '_win'] = $wins;
+                        $total = $player[$metric . '_total'] ?? null;
+                        if ($total !== null && (int) $total < $wins) {
+                            throw ValidationException::withMessages([
+                                "sets.$setIndex.players.$playerIndex.{$metric}_total" => "{$label}的總嘗試次數不能少於成功次數。",
+                            ]);
+                        }
+
+                        $key = $total === null ? $metric . '_err' : $metric . '_total';
+                        $stats[$key] = (int) ($total ?? $player[$key] ?? 0);
+                    }
+
+                    return $stats;
+                })
                 ->values()
                 ->all();
 
