@@ -9,6 +9,7 @@ use App\Http\Controllers\TacticalBoardController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\TrainingMenuController;
+use App\Http\Controllers\AIController;
 
 Route::get('/', [HomeController::class, 'index'])
     ->name('login');
@@ -56,4 +57,6 @@ Route::middleware('auth')->group(function () {
     Route::post('/trainingmenu/{id}/delete', [TrainingMenuController::class, 'destroy'])
         ->name('trainingmenu.destroy');
 
+    Route::post('/match-records/{id}/analyze',[AIController::class, 'analyze'])
+        ->name('match-records.analyze');
 });
