@@ -39,7 +39,7 @@ class MatchRecController extends Controller
 
     public function store(Request $request)
     {
-        // 後端驗證（只保留 _win 成功次數 與 _total 總嘗試次數）
+        // 後端完整驗證（統一為 _win 成功次數 與 _total 總嘗試次數）
         $validated = $request->validate(
             [
                 'match_date' => ['required', 'date'],
@@ -67,6 +67,7 @@ class MatchRecController extends Controller
             ],
             [
                 'match_date.required' => '請選擇比賽日期',
+                'match_date.date'     => '比賽日期格式不正確',
                 'tournament.required' => '請輸入賽事名稱',
                 'category.required'   => '請輸入組別',
                 'opponent.required'   => '請輸入對手隊伍名稱',
