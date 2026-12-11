@@ -18,5 +18,10 @@ class DatabaseSeeder extends Seeder
                 'team' => 'Test Team',
             ]
         );
+
+        // 測試對局
+        $this->call([
+            MatchRecordSeeder::class,
+        ]);
     }
 }

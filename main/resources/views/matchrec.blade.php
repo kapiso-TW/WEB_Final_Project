@@ -192,6 +192,9 @@
                                         data-bs-toggle="modal" data-bs-target="#boxScoreModal-{{ $record->id }}">
                                     查看逐局統計
                                 </button>
+                                <a href="{{ route('match.analysis.show', $record->id) }}" class="btn btn-primary">
+                                    <i class="bi bi-robot"></i> AI 分析
+                                </a>
                             </div>
                         </div>
                     </div>

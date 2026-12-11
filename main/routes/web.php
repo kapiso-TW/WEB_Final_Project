@@ -57,6 +57,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/trainingmenu/{id}/delete', [TrainingMenuController::class, 'destroy'])
         ->name('trainingmenu.destroy');
 
-    Route::post('/match-records/{id}/analyze',[AIController::class, 'analyze'])
-        ->name('match-records.analyze');
+    Route::get('/match-records/{id}/show', [AIController::class, 'show'])
+        ->name('match.analysis.show');
+
+    Route::post('/match-records/{id}/regenerate', [AIController::class, 'regenerate'])
+        ->name('match.analysis.regenerate');
 });
