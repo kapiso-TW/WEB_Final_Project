@@ -37,7 +37,7 @@ class PersonalInfoController extends Controller
                 'number.integer' => '背號必須是整數',
                 'number.between' => '背號必須介於 0 到 999',
                 'group.in' => '請選擇有效的組別',
-                'status.in' => '請選擇有效的狀態',b
+                'status.in' => '請選擇有效的狀態',
                 'main_position.in' => '請選擇有效的位置',
             ]
         );
