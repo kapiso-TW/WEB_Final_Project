@@ -39,37 +39,56 @@ class MatchRecController extends Controller
 
     public function store(Request $request)
     {
-        // 後端完整驗證（完全對齊你 Blade 的欄位名稱與上限）
-        $validated = $request->validate([
-            'match_date' => ['required', 'date'],
-            'tournament' => ['required', 'string', 'max:255'],
-            'category'   => ['required', 'string', 'max:255'],
-            'opponent'   => ['required', 'string', 'max:255'],
-            'sets'       => ['required', 'array', 'min:1', 'max:5'],
-            'sets.*.score_us'   => ['required', 'integer', 'min:0', 'max:999'],
-            'sets.*.score_them' => ['required', 'integer', 'min:0', 'max:999'],
-            'sets.*.players'    => ['nullable', 'array'],
-            'sets.*.players.*.name'        => ['nullable', 'string', 'max:255'],
-            'sets.*.players.*.number'      => ['nullable', 'string', 'max:20'],
-            'sets.*.players.*.serve_win'   => ['nullable', 'integer', 'min:0', 'max:999'],
-            'sets.*.players.*.serve_err'   => ['nullable', 'integer', 'min:0', 'max:999'],
-            'sets.*.players.*.serve_total' => ['nullable', 'integer', 'min:0', 'max:999'],
-            'sets.*.players.*.receive_win' => ['nullable', 'integer', 'min:0', 'max:999'],
-            'sets.*.players.*.receive_err' => ['nullable', 'integer', 'min:0', 'max:999'],
-            'sets.*.players.*.receive_total' => ['nullable', 'integer', 'min:0', 'max:999'],
-            'sets.*.players.*.set_win'     => ['nullable', 'integer', 'min:0', 'max:999'],
-            'sets.*.players.*.set_err'     => ['nullable', 'integer', 'min:0', 'max:999'],
-            'sets.*.players.*.set_total' => ['nullable', 'integer', 'min:0', 'max:999'],
-            'sets.*.players.*.attack_win'  => ['nullable', 'integer', 'min:0', 'max:999'],
-            'sets.*.players.*.attack_err'  => ['nullable', 'integer', 'min:0', 'max:999'],
-            'sets.*.players.*.attack_total' => ['nullable', 'integer', 'min:0', 'max:999'],
-            'sets.*.players.*.block_win'   => ['nullable', 'integer', 'min:0', 'max:999'],
-            'sets.*.players.*.block_err'   => ['nullable', 'integer', 'min:0', 'max:999'],
-            'sets.*.players.*.block_total' => ['nullable', 'integer', 'min:0', 'max:999'],
-            'sets.*.players.*.def_win'     => ['nullable', 'integer', 'min:0', 'max:999'],
-            'sets.*.players.*.def_err'     => ['nullable', 'integer', 'min:0', 'max:999'],
-            'sets.*.players.*.def_total' => ['nullable', 'integer', 'min:0', 'max:999'],
-        ]);
+        // 後端驗證（只保留 _win 成功次數 與 _total 總嘗試次數）
+        $validated = $request->validate(
+            [
+                'match_date' => ['required', 'date'],
+                'tournament' => ['required', 'string', 'max:255'],
+                'category'   => ['required', 'string', 'max:255'],
+                'opponent'   => ['required', 'string', 'max:255'],
+                'sets'       => ['required', 'array', 'min:1', 'max:5'],
+                'sets.*.score_us'   => ['required', 'integer', 'between:0,999'],
+                'sets.*.score_them' => ['required', 'integer', 'between:0,999'],
+                'sets.*.players'    => ['nullable', 'array'],
+                'sets.*.players.*.name'          => ['nullable', 'string', 'max:255'],
+                'sets.*.players.*.number'        => ['nullable', 'string', 'max:20'],
+                'sets.*.players.*.serve_win'     => ['nullable', 'integer', 'between:0,999'],
+                'sets.*.players.*.serve_total'   => ['nullable', 'integer', 'between:0,999'],
+                'sets.*.players.*.receive_win'   => ['nullable', 'integer', 'between:0,999'],
+                'sets.*.players.*.receive_total' => ['nullable', 'integer', 'between:0,999'],
+                'sets.*.players.*.set_win'       => ['nullable', 'integer', 'between:0,999'],
+                'sets.*.players.*.set_total'     => ['nullable', 'integer', 'between:0,999'],
+                'sets.*.players.*.attack_win'    => ['nullable', 'integer', 'between:0,999'],
+                'sets.*.players.*.attack_total'  => ['nullable', 'integer', 'between:0,999'],
+                'sets.*.players.*.block_win'     => ['nullable', 'integer', 'between:0,999'],
+                'sets.*.players.*.block_total'   => ['nullable', 'integer', 'between:0,999'],
+                'sets.*.players.*.def_win'       => ['nullable', 'integer', 'between:0,999'],
+                'sets.*.players.*.def_total'     => ['nullable', 'integer', 'between:0,999'],
+            ],
+            [
+                'match_date.required' => '請選擇比賽日期',
+                'tournament.required' => '請輸入賽事名稱',
+                'category.required'   => '請輸入組別',
+                'opponent.required'   => '請輸入對手隊伍名稱',
+                'sets.required'       => '至少要有一局比賽紀錄',
+                'sets.*.score_us.required'   => '請輸入本隊得分',
+                'sets.*.score_us.between'    => '本隊得分必須介於 0 到 999',
+                'sets.*.score_them.required' => '請輸入對手得分',
+                'sets.*.score_them.between'  => '對手得分必須介於 0 到 999',
+                'sets.*.players.*.serve_win.between'     => '發球成功次數必須介於 0 到 999',
+                'sets.*.players.*.serve_total.between'   => '發球總嘗試次數必須介於 0 到 999',
+                'sets.*.players.*.receive_win.between'   => '接發成功次數必須介於 0 到 999',
+                'sets.*.players.*.receive_total.between' => '接發總嘗試次數必須介於 0 到 999',
+                'sets.*.players.*.set_win.between'       => '舉球成功次數必須介於 0 到 999',
+                'sets.*.players.*.set_total.between'     => '舉球總嘗試次數必須介於 0 到 999',
+                'sets.*.players.*.attack_win.between'    => '攻擊成功次數必須介於 0 到 999',
+                'sets.*.players.*.attack_total.between'  => '攻擊總嘗試次數必須介於 0 到 999',
+                'sets.*.players.*.block_win.between'     => '攔網成功次數必須介於 0 到 999',
+                'sets.*.players.*.block_total.between'   => '攔網總嘗試次數必須介於 0 到 999',
+                'sets.*.players.*.def_win.between'       => '防守成功次數必須介於 0 到 999',
+                'sets.*.players.*.def_total.between'     => '防守總嘗試次數必須介於 0 到 999',
+            ]
+        );
 
         $setsWon = 0;
         $setsLost = 0;
@@ -90,30 +109,36 @@ class MatchRecController extends Controller
                 $setsLost++;
             }
 
-            // 過濾沒填寫球員姓名的空白列，並整理背號與 12 項數據
+            // 過濾沒填寫球員姓名的空白列，並整理背號與 12 項數據（成功 / 總嘗試）
             $players = collect($set['players'] ?? [])
                 ->filter(fn($p) => !empty(trim($p['name'] ?? '')))
                 ->map(function ($player, $playerIndex) use ($setIndex) {
                     $stats = [
-                        'name' => trim($player['name']),
+                        'name'   => trim($player['name']),
                         'number' => trim($player['number'] ?? ''),
                     ];
 
-                    $metrics = ['serve' => '發球', 'receive' => '接發', 'set' => '舉球',
-                        'attack' => '攻擊', 'block' => '攔網', 'def' => '防守'];
+                    $metrics = [
+                        'serve'   => '發球',
+                        'receive' => '接發',
+                        'set'     => '舉球',
+                        'attack'  => '攻擊',
+                        'block'   => '攔網',
+                        'def'     => '防守',
+                    ];
 
                     foreach ($metrics as $metric => $label) {
-                        $wins = (int) ($player[$metric . '_win'] ?? 0);
-                        $stats[$metric . '_win'] = $wins;
-                        $total = $player[$metric . '_total'] ?? null;
-                        if ($total !== null && (int) $total < $wins) {
+                        $wins  = (int) ($player[$metric . '_win'] ?? 0);
+                        $total = (int) ($player[$metric . '_total'] ?? 0);
+
+                        if ($total < $wins) {
                             throw ValidationException::withMessages([
                                 "sets.$setIndex.players.$playerIndex.{$metric}_total" => "{$label}的總嘗試次數不能少於成功次數。",
                             ]);
                         }
 
-                        $key = $total === null ? $metric . '_err' : $metric . '_total';
-                        $stats[$key] = (int) ($total ?? $player[$key] ?? 0);
+                        $stats[$metric . '_win']   = $wins;
+                        $stats[$metric . '_total'] = $total;
                     }
 
                     return $stats;
