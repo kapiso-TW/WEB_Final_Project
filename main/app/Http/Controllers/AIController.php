@@ -100,6 +100,7 @@ class AIController extends Controller
 
         return redirect()
             ->route('match.analysis.show', $id)
-            ->with('success', 'AI 分析已更新！');
+            ->with('success', 'AI 分析已更新！')
+            ->with('useAPI', '已使用 API 分析');
     }
 }
