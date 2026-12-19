@@ -4,14 +4,14 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use App\Services\MatchHashService;
 
 class MatchRecordSeeder extends Seeder
 {
-    public function run(): void
+    public function run(MatchHashService $hashService): void
     {
         $user = DB::table('users')->where('email', 'test@example.com')->first();
         $team = $user->team ?? 'Test Team';
-        $now = now();
 
         $matchDate = '2026-12-11';
         $tournament = '全國大專排球聯賽';
@@ -98,16 +98,19 @@ class MatchRecordSeeder extends Seeder
             'sets_data' => $cleanedSets,
         ];
 
-        // 計算 SHA-256
-        $dataHash = hash(
-            'sha256',
+        file_put_contents(
+            '/tmp/seeder_hash_debug.json',
             json_encode(
                 $hashSource,
+                JSON_PRETTY_PRINT |
                 JSON_UNESCAPED_UNICODE |
                 JSON_UNESCAPED_SLASHES |
                 JSON_THROW_ON_ERROR
             )
         );
+
+        // 計算 SHA-256
+        $dataHash = $hashService->calculate($hashSource);
 
         // 測試用預設 AI 分析報告
         // 注意：這是預先準備的測試內容，不是即時 Gemini API 回應
@@ -177,11 +180,6 @@ class MatchRecordSeeder extends Seeder
 
             // 預先建立的測試分析報告
             'ai_analysis' => $aiAnalysis,
-
-            // 測試報告已存在
-            'ai_analyzed_at' => $now,
-
-            'updated_at' => $now,
         ];
 
         $existing = DB::table('match_records')->where($uniqueKey)->first();
@@ -191,9 +189,7 @@ class MatchRecordSeeder extends Seeder
                 ->where('id', $existing->id)
                 ->update($payload);
         } else {
-            DB::table('match_records')->insert(array_merge($uniqueKey, $payload, [
-                'created_at' => $now,
-            ]));
+            DB::table('match_records')->insert(array_merge($uniqueKey, $payload));
         }
     }
 

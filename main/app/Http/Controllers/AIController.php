@@ -15,7 +15,7 @@ class AIController extends Controller
     public function show(int $id, MatchHashService $hashService)
     {
         $user = auth()->user();
-
+    
         if (!$user->team) {
             abort(403, '你尚未加入任何隊伍');
         }
@@ -94,8 +94,6 @@ class AIController extends Controller
             ->update([
                 'data_hash' => $currentHash,
                 'ai_analysis' => $analysis,
-                'ai_analyzed_at' => now(),
-                'updated_at' => now(),
             ]);
 
         return redirect()

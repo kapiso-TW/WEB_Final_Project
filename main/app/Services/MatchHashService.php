@@ -1,32 +1,19 @@
 <?php
-namespace App\Services;
 
-use JsonException;
+namespace App\Services;
 
 class MatchHashService
 {
-    /**
-     * 根據比賽原始資料計算 SHA-256
-     *
-     * @throws JsonException
-     */
     public function calculate(object|array $match): string
     {
-        // 統一支援資料庫查詢結果與陣列
         $get = fn (string $key) => is_array($match)
             ? ($match[$key] ?? null)
             : ($match->{$key} ?? null);
 
-        // 資料庫的 JSON 欄位需要先轉回 PHP 陣列
         $setsData = $get('sets_data');
 
         if (is_string($setsData)) {
-            $setsData = json_decode(
-                $setsData,
-                true,
-                512,
-                JSON_THROW_ON_ERROR
-            );
+            $setsData = json_decode($setsData, true, 512, JSON_THROW_ON_ERROR);
         }
 
         $hashSource = [
@@ -42,6 +29,9 @@ class MatchHashService
             'sets_data' => $setsData,
         ];
 
+        // 統一所有關聯陣列的鍵值順序，再計算 Hash
+        $hashSource = $this->normalizeArray($hashSource);
+
         $json = json_encode(
             $hashSource,
             JSON_UNESCAPED_UNICODE |
@@ -50,5 +40,29 @@ class MatchHashService
         );
 
         return hash('sha256', $json);
+    }
+
+    /**
+     * 關聯陣列依照 Key 排序，索引陣列保留原本順序。
+     */
+    private function normalizeArray(array $data): array
+    {
+        if (array_is_list($data)) {
+            return array_map(function ($value) {
+                return is_array($value)
+                    ? $this->normalizeArray($value)
+                    : $value;
+            }, $data);
+        }
+
+        ksort($data, SORT_STRING);
+
+        foreach ($data as $key => $value) {
+            if (is_array($value)) {
+                $data[$key] = $this->normalizeArray($value);
+            }
+        }
+
+        return $data;
     }
 }
