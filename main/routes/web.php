@@ -39,6 +39,7 @@ Route::middleware('auth')->group(function () {
         ->name('tacticalboard.store');
 
     Route::post('/tacticalboard/{id}/delete', [TacticalBoardController::class, 'destroy'])
+        ->whereNumber('id')
         ->name('tacticalboard.destroy');
 
     Route::get('/trainingmenu', [TrainingMenuController::class, 'show'])
@@ -48,12 +49,14 @@ Route::middleware('auth')->group(function () {
         ->name('trainingmenu.item.store');
 
     Route::post('/trainingmenu/item/{id}/delete', [TrainingMenuController::class, 'destroyItem'])
+        ->whereNumber('id')
         ->name('trainingmenu.item.destroy');
 
     Route::post('/trainingmenu/store', [TrainingMenuController::class, 'store'])
         ->name('trainingmenu.store');
 
     Route::post('/trainingmenu/{id}/delete', [TrainingMenuController::class, 'destroy'])
+        ->whereNumber('id')
         ->name('trainingmenu.destroy');
 
 });

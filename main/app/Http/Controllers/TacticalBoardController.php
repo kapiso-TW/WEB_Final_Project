@@ -31,6 +31,11 @@ class TacticalBoardController extends Controller
             'tactic_id'   => ['nullable', 'integer'],
             'tactic_name' => ['required', 'string', 'max:100'],
             'tactic_data' => ['required', 'json'],
+        ], [
+            'tactic_name.required' => '請輸入戰術名稱',
+            'tactic_name.max'      => '戰術名稱最多 100 個字',
+            'tactic_data.required' => '戰術資料不完整，請重新整理頁面後再儲存',
+            'tactic_data.json'     => '戰術資料格式不正確，請重新整理頁面後再儲存',
         ]);
 
         $data = json_decode($validated['tactic_data'], true);
